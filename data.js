@@ -15,7 +15,7 @@
              links: [a, b] pairs. an edge is a claim */
 window.DS={
 "start":"08.31.26",
-"pauses":[["09.21.26","11.02.26"],["11.05.26","11.05.26"],["11.08.26","11.16.26"]],
+"pauses":[["09.21.26","11.02.26"],["11.05.26","11.05.26"],["11.08.26","12.01.26"]],
 "days":[
 {"d":1,"date":"08.31.26","msg":"gate minus 1: mmap loader + scalar dot product, 2.5002e+07","x":"https://x.com/elijahadeb/status/2094508977266532669?s=20"},
 {"d":2,"date":"09.01.26","msg":"no number today. spent it on the mechanics —> simd, avx2, intel's intrinsics guide. worked out which handful of intrinsics a dot product actually needs. the guide lists thousands and explains none of them.","x":"https://x.com/elijahadeb/status/2094833631868977620?s=20"},
