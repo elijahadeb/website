@@ -39,7 +39,7 @@ the rest
 
 add --push to any command that changes something to publish it straight away.
 """
-import argparse, json, os, re, shutil, subprocess, sys
+import argparse, hashlib, json, os, re, shutil, subprocess, sys
 from datetime import datetime, timedelta, timezone, date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -158,6 +158,31 @@ def save(data):
     os.replace(tmp, DATA)
 
 
+# ---- cache stamp ---------------------------------------------------------------
+# the cdn and browsers may keep a file for hours. each page asks for data.js?v=<hash of
+# its contents>, so changed data is a new address and an old copy can't be served for it.
+STAMPED = re.compile(r'(<script src="data\.js)(?:\?v=([0-9a-f]+))?(")')
+
+
+def stamp(write=True):
+    """pages whose link doesn't match data.js as it is now; rewrites them unless write=False"""
+    v = hashlib.sha256(open(DATA, 'rb').read()).hexdigest()[:8]
+    stale = []
+    for f in sorted(os.listdir(ROOT)):
+        if not f.endswith('.html'):
+            continue
+        p = os.path.join(ROOT, f)
+        s = open(p, encoding='utf-8', newline='').read()
+        new = STAMPED.sub(lambda m: f'{m[1]}?v={v}{m[3]}', s)
+        if new != s:
+            stale.append(f)
+            if write:
+                tmp = p + '.tmp'
+                open(tmp, 'w', encoding='utf-8', newline='').write(new)
+                os.replace(tmp, p)
+    return stale
+
+
 # ---- checking ----------------------------------------------------------------
 def problems(data):
     errs, warns = [], []
@@ -227,6 +252,9 @@ def problems(data):
 
 def report(data, quiet=False):
     errs, warns = problems(data)
+    stale = [] if quiet else stamp(write=False)
+    if stale:
+        warns.append(f'{", ".join(stale)} still ask(s) for an older data.js. ds push fixes that')
     for label, xs in (('note', warns), ('problem', errs)):
         for x in xs[:4]:
             print(f'  {label}: {x}')
@@ -292,10 +320,11 @@ def push(message):
     pages = [f for f in os.listdir(ROOT) if f.endswith('.html')]
     if pages:
         git('add', '--', *pages)
-    if not git('diff', '--cached', '--quiet', check=False).returncode:
+    if git('diff', '--cached', '--quiet', check=False).returncode:
+        git('commit', '-q', '-m', message)
+    elif not stamp(write=False):
         print('  nothing new to publish')
         return
-    git('commit', '-q', '-m', message)
     # pick up anything published from elsewhere first (a merge on github, a phone edit)
     r = git('pull', '--rebase', '--autostash', '-q', check=False)
     if r.returncode:
@@ -305,6 +334,16 @@ def push(message):
             die('committed here, but github changed the same lines since your last pull. run `git pull --rebase`, '
                 'keep the right version of data.js, then `ds push`.')
         die('committed here, but could not pull from github first:\n' + out)
+    # stamp after the pull, so it matches what is really going out and two publishes
+    # can't conflict over it. it joins the commit being published if there is one
+    stale = stamp()
+    if stale:
+        git('add', '--', *stale)
+        ahead = git('rev-list', '--count', '@{u}..HEAD', check=False).stdout.strip()
+        if ahead not in ('', '0'):
+            git('commit', '-q', '--amend', '--no-edit')
+        else:
+            git('commit', '-q', '-m', message)
     r = git('push', '-q', check=False)
     if r.returncode:
         die('committed, but the push failed (offline?). run `ds push` again later.\n' + r.stderr.strip())
