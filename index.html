@@ -240,7 +240,7 @@ footer .wrap{padding-block:44px 40px}
       <div class="ign">
         <div id="ignlabel"><b><span class="n">year one</span></b><small>of 365, year one</small></div>
         <div class="strip" id="strip" aria-hidden="true"></div>
-        <p class="key" aria-hidden="true"><span><i style="background:var(--red)"></i>worked</span><span><i style="background:var(--rest)"></i>rested</span><span><i style="background:var(--ember)"></i>today</span><span><i style="background:var(--faint)"></i>to come</span></p>
+        <p class="key" aria-hidden="true"><span><i style="background:var(--red)"></i>worked</span><span><i style="background:var(--rest)"></i>rested</span><span id="today-key"><i style="background:var(--ember)"></i>today</span><span><i style="background:var(--faint)"></i>to come</span></p>
       </div>
       <!-- the newest gate, from data.js -->
       <div class="rows" id="hgate"></div>
@@ -328,7 +328,7 @@ footer .wrap{padding-block:44px 40px}
   </div>
 </footer>
 
-<script src="data.js?v=f57e1778"></script>
+<script src="data.js?v=27d3cda9"></script>
 <script src="art/bench.js"></script>
 <script src="easel.js"></script>
 <script>
@@ -437,7 +437,7 @@ function dstr(c){return dfmt.format(new Date(START+c*DAYMS+43200000)).replace(/\
 function pad3(n){return ("00"+n).slice(-3)}
 function pad2(n){return ("0"+n).slice(-2)}
 var ignlabel=q("#ignlabel"), stripEl=q("#strip"), ignMode="", ignB=null, lastIdx=null;
-function buildStrip(dayIdx){
+function buildStrip(dayIdx,active){
   stripEl.innerHTML="";
   var frag=doc.createDocumentFragment(), splice={};
   PZ.forEach(function(p,k){var w=workOf(p[0]-1);if(w>=0)splice[w]=PAUSES[k]});
@@ -450,7 +450,7 @@ function buildStrip(dayIdx){
     }else{
       c=doc.createElement("span");c.className="cell";
       if(i<dayIdx){c.className+=" past";c.title=lab+", not logged"}
-      else if(i===dayIdx){c.className+=" today";c.title=lab+", today"}
+      else if(active&&i===dayIdx){c.className+=" today";c.title=lab+", today"}
     }
     c.style.setProperty("--i",(i*7+3)%12);
     frag.appendChild(c);
@@ -472,13 +472,19 @@ function ignite(){
   var stripIdx=idx;
   if(mode==="paused")for(var k=PZ.length-1;k>=0;k--)
     if(c>=PZ[k][0]&&c<=PZ[k][1]){stripIdx=workOf(PZ[k][0]-1)+1;break}
-  if(mode!==ignMode){
+  var changed=mode!==ignMode;
+  if(changed){
     ignMode=mode;
+    q("#today-key").hidden=mode!=="day";
     var back="", lastZ=PZ[PZ.length-1];
     if(lastZ&&c>lastZ[1])back=". resumed "+dstr(lastZ[1]+1);
     if(mode==="pre"){ignlabel.innerHTML='<b><span class="n"></span></b><small>t-minus. ignition '+dstr(0)+'</small>'}
     else if(mode==="day"){ignlabel.innerHTML='<b><span class="n"></span></b><small>of 365, year one'+back+'</small>'}
-    else if(mode==="paused"){ignlabel.innerHTML='<b><span class="n">paused</span></b><small>day '+pad3(stripIdx+1)+' starts when the work does</small>'}
+    else if(mode==="paused"){
+      var resume=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",weekday:"long",day:"numeric",month:"long"})
+        .format(new Date(START+calOf(stripIdx)*DAYMS)).toLowerCase();
+      ignlabel.innerHTML='<b><span class="n">paused</span></b><small>day '+pad3(stripIdx+1)+' starts '+resume+'</small>'
+    }
     else{ignlabel.innerHTML='<b><span class="n">365 / 365</span></b><small>year one complete, '+dstr(0)+' to '+dstr(calOf(TOTAL-1))+'</small>'}
     ignB=ignlabel.querySelector(".n");
   }
@@ -489,7 +495,7 @@ function ignite(){
   }else if(mode==="day"){
     ignB.textContent="day "+pad3(idx+1);
   }
-  if(stripIdx!==lastIdx){lastIdx=stripIdx;buildStrip(stripIdx)}
+  if(changed||stripIdx!==lastIdx){lastIdx=stripIdx;buildStrip(stripIdx,mode==="day")}
 }
 ignite();setInterval(ignite,1000);
 
