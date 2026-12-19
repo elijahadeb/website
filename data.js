@@ -6,7 +6,7 @@
    trailing commas), then run `_tools/ds check` when you're next at the laptop.
 
    start     day 001, mm.dd.yy, lagos
-   pauses    [from, to] ranges when the clock was stopped; those days don't count
+   pauses    [from, to] includes both Lagos dates. Counting resumes the following day.
    days      one per working day, oldest first. d, date, msg, and optionally x (the
              post on x) and note (one extra sentence). a rest day is msg "rest"
    gates     newest first: title, page, cmd, status next|pass|fail, date (null = not run)
