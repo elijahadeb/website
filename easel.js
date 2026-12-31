@@ -14,7 +14,8 @@
    moment has come. with reduced motion it just shows the finished picture.
 
    usage: DSEasel(canvas, {art:"art/", name:"bench", meta:window.DSART}) -> {show(mode, play, fast), replay(), view()}
-   Optional wide keeps the whole bench on narrow screens. onorder gets the decoded
+   Optional narrow is the media query that asks for the tall view, and wide keeps the
+   whole bench on narrow screens. onorder gets the decoded
    stroke map and size before replay. onprogress gets the fraction and, during
    painting, the current finish level (0..255).
    mode is "night" or "day"; name is which painting ("bench" on the front page, "garden"
@@ -24,7 +25,7 @@
 window.DSEasel=function(cv,opt){
 var art=opt.art||"art/",meta=opt.meta||{},doc=document;
 var reduced=matchMedia("(prefers-reduced-motion: reduce)");
-var narrow=matchMedia("(max-width: 700px)");
+var narrow=matchMedia(opt.narrow||"(max-width: 700px)");
 var ctx=cv.getContext("2d"),cur=null,raf=0,token=0,job=null,imgs={};
 
 function view(){return narrow.matches&&!opt.wide?"tall":"wide"}

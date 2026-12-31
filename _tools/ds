@@ -25,9 +25,10 @@ the garden
   ds evergreen id                         it stopped changing
   ds link a b                             an edge is a claim
 
-the painting on the front page (needs numpy, opencv and pillow)
-  ds paint                                repaint them. the wall planner on the front page crosses
-                                          off one box per logged day, and the garden's planter
+the paintings (needs numpy, opencv and pillow)
+  ds paint                                repaint them all, the one that is lit live included. the
+                                          wall planner on the front page crosses off one box per
+                                          logged day, and the garden's planter
                                           shows the notes and links as they were when painted;
                                           repaint after logging, planting, tending or linking
 
@@ -160,20 +161,29 @@ def save(data):
 
 # ---- cache stamp ---------------------------------------------------------------
 # the cdn and browsers may keep a file for hours. each page asks for data.js?v=<hash of
-# its contents>, so changed data is a new address and an old copy can't be served for it.
-STAMPED = re.compile(r'(<script src="data\.js)(?:\?v=([0-9a-f]+))?(")')
+# its contents>, and for its other scripts the same way, so a changed file is a new address
+# and an old copy can't be served for it.
+STAMPED = re.compile(r'(<script src=")((?:art/)?[a-z]+\.js)(?:\?v=[0-9a-f]+)?(")')
 
 
 def stamp(write=True):
-    """pages whose link doesn't match data.js as it is now; rewrites them unless write=False"""
-    v = hashlib.sha256(open(DATA, 'rb').read()).hexdigest()[:8]
+    """pages whose links don't match the scripts as they are now; rewrites them unless write=False"""
+    hashes = {}
+
+    def fresh(m):
+        f = os.path.join(ROOT, m[2])
+        if not os.path.exists(f):
+            return m[0]
+        if f not in hashes:
+            hashes[f] = hashlib.sha256(open(f, 'rb').read()).hexdigest()[:8]
+        return f'{m[1]}{m[2]}?v={hashes[f]}{m[3]}'
     stale = []
     for f in sorted(os.listdir(ROOT)):
         if not f.endswith('.html'):
             continue
         p = os.path.join(ROOT, f)
         s = open(p, encoding='utf-8', newline='').read()
-        new = STAMPED.sub(lambda m: f'{m[1]}?v={v}{m[3]}', s)
+        new = STAMPED.sub(fresh, s)
         if new != s:
             stale.append(f)
             if write:
@@ -254,7 +264,7 @@ def report(data, quiet=False):
     errs, warns = problems(data)
     stale = [] if quiet else stamp(write=False)
     if stale:
-        warns.append(f'{", ".join(stale)} still ask(s) for an older data.js. ds push fixes that')
+        warns.append(f'{", ".join(stale)} still ask(s) for an older script. ds push fixes that')
     for label, xs in (('note', warns), ('problem', errs)):
         for x in xs[:4]:
             print(f'  {label}: {x}')
@@ -582,8 +592,9 @@ def cmd_status(a):
 
 
 def cmd_paint(a):
-    """repaint the front page's pictures from the room described in _tools/paint/bench.py."""
-    for script in (os.path.join('_tools', 'paint', 'bench.py'), os.path.join('_tools', 'paint', 'garden.py'), 'banner.py'):
+    """repaint the pictures from the room described in _tools/paint/bench.py."""
+    paint = os.path.join('_tools', 'paint')
+    for script in (os.path.join(paint, 'bench.py'), os.path.join(paint, 'live.py'), os.path.join(paint, 'garden.py'), 'banner.py'):
         r = subprocess.run([sys.executable, os.path.join(ROOT, script)], cwd=ROOT)
         if r.returncode:
             die(f'{script} failed. it needs numpy, opencv (cv2) and pillow.')

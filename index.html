@@ -5,9 +5,12 @@
 
   the front page is a painting of the bench the engine gets written on. it is not a
   photograph run through a filter and no image model made it: _tools/paint/bench.py
-  describes the room in metres, works out the light for every stroke, and places
-  about 22,000 of them. `_tools/ds paint` repaints it (the wall planner in the
-  picture crosses off one box per logged day, so repaint when the log moves).
+  describes the room in metres and places every stroke, about 27,000 of them.
+  _tools/paint/live.py saves where in the room each one stands, and room.js lights them
+  while you watch: by the lamp, which can be carried, and by the sun at the hour it is
+  in lagos. where a browser can't, easel.js shows two pictures painted beforehand.
+  `_tools/ds paint` repaints it all (the wall planner in the picture crosses off one
+  box per logged day, so repaint when the log moves).
 
   EDIT ME (search for these):
     1. FILL markers   — github / x / resume links, email, bench "full list"
@@ -19,8 +22,8 @@
     5. fonts/         — alegreya (reading) and jetbrains mono (machine output), each
                         with its OFL license
     6. theme          — the page opens by day or by night according to the clock in
-                        lagos. the switch (or the bulb in the painting) overrides it
-                        for the visit.
+                        lagos. the switch, or the day under the painting, overrides
+                        it for the visit. the bulb turns the lamp on and off.
 -->
 <html lang="en" data-theme="dark">
 <head>
@@ -131,6 +134,9 @@ footer .wrap{padding-block:44px 40px}
 </style>
 <link rel="stylesheet" href="site.css">
 <style>
+/* the page turns with the room: when the light goes, one page fades into the other */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.8s}
+::view-transition{pointer-events:none}
 /* Use the same reading column as the original homepage and the log. */
 :root{
   --gutter:20px;
@@ -154,7 +160,7 @@ header.top::after{height:6px}
 .letter{
   display:grid;grid-template-columns:35fr 61fr;column-gap:4%;align-content:center;
   grid-template-areas:"hello words" "links words";
-  padding-block:clamp(2.2rem,5.2svh,4.3rem) clamp(2rem,5svh,4rem);
+  padding-block:clamp(1.8rem,3.7svh,3rem) 26px;
 }
 .letter h1{grid-area:hello;font-size:2.45rem;
   font-weight:530;line-height:1.05;letter-spacing:-.033em;margin:0;align-self:end}
@@ -184,9 +190,37 @@ header.top::after{height:6px}
   .letter{padding-block:1.8rem 1.6rem}
 }
 .hero{margin:0}
-.easel,.plate{width:var(--sheet);margin:0 auto}
-.easel{position:relative}
+.opening{position:relative;isolation:isolate}
+main{overflow-x:hidden;overflow-x:clip}
+/* the words keep the reading column. the painting spreads past it on both sides,
+   the same width as the planter in the garden, and off both edges of a phone. */
+.easel{position:relative;max-width:1180px;margin-inline:auto}
+.plate{width:var(--sheet);margin-inline:auto}
 #painting,.easel img.still{display:block;width:100%;height:auto;aspect-ratio:2/1}
+#lamp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lamp[hidden],.hours[hidden],.bed[hidden]{display:none}
+/* the lamp's light doesn't stop at the edge of the picture */
+.spill{position:absolute;z-index:-1;left:0;top:0;width:1700px;height:1700px;margin:-850px 0 0 -850px;pointer-events:none;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(closest-side,rgb(255 184 92/.15),rgb(255 176 84/.09) 32%,rgb(255 170 80/.034) 62%,transparent)}
+/* it can be picked up, so a sideways drag is the lamp's and an upright one still scrolls */
+.easel,.easel *{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.easel.carrying,.easel.carrying *{cursor:grabbing!important}
+
+/* the day, under the picture: a dab for every half hour, the same marks as the year in
+   the build log, and a longer stroke for the hour the room is at */
+.hours{position:relative;width:min(1150px,100% - 2*var(--gutter));height:52px;margin:7px auto 0;cursor:ew-resize;touch-action:pan-y pinch-zoom;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.hours input{position:absolute;inset:0;width:100%;height:32px;margin:0;opacity:0;pointer-events:none}
+.dabs{display:grid;grid-template-columns:repeat(48,1fr);align-items:center;height:32px}
+.dabs i{justify-self:center;width:min(15px,92%);height:23px;
+  -webkit-mask:url("art/dabs.png") calc(var(--i)*100%/11) 0/1200% 100% no-repeat;mask:url("art/dabs.png") calc(var(--i)*100%/11) 0/1200% 100% no-repeat}
+.hand{position:absolute;top:-6px;width:11px;height:44px;margin-left:-5.5px;pointer-events:none;background:var(--ink);
+  -webkit-mask:url("art/dabs.png") calc(4*100%/11) 0/1200% 100% no-repeat;mask:url("art/dabs.png") calc(4*100%/11) 0/1200% 100% no-repeat}
+.hours:hover .hand,.hours.taken .hand{top:-9px;height:50px}
+.hours input:focus-visible~.at{outline:2px solid var(--ember);outline-offset:3px;border-radius:2px}
+.at,.now{position:absolute;top:36px;transform:translateX(-50%);font:.76rem/1.3 var(--mono);white-space:nowrap}
+.at{color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
+.now{min-height:24px;margin:-5px 0 0;padding:4px 7px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:.3em}
 .pencil{position:absolute;inset:0;overflow:visible;width:100%;height:100%;pointer-events:none}
 .pencil path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 @keyframes pencilmark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -206,7 +240,7 @@ header.top::after{height:6px}
 .door:is(:focus-visible,:hover) .tip,.labels .tip{opacity:1}
 .door:is(:focus-visible,:hover) .tip{background:#ffc45a}
 .plate,.actions{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.plate{padding-top:clamp(.18rem,3svh - 1.1rem,.6rem);color:var(--mute);font:1rem/1.45 var(--serif)}
+.plate{padding-top:.35rem;color:var(--mute);font:1rem/1.45 var(--serif)}
 .plate i{font-weight:600;color:var(--ink);margin-right:.36em}
 .plate a:not(:hover){color:var(--dim)}
 .actions{gap:1.3rem;font:.8rem/1.5 var(--mono)}
@@ -225,10 +259,16 @@ header.top::after{height:6px}
   #clock{display:none}
   .hud{gap:1.2rem}
 }
+@media(max-width:560px){
+  #painting,.easel img.still{aspect-ratio:5/6}
+  .spill{width:1040px;height:1040px;margin:-520px 0 0 -520px}
+  .dabs{grid-template-columns:repeat(24,1fr)}
+  .dabs i:nth-child(even){display:none}
+  .dabs i{width:11px;height:20px}
+  .bed{aspect-ratio:1000/868}
+}
 @media(max-width:700px){
   :root{--gutter:18px}
-  /* Only the painting runs edge to edge on phones. */
-  .easel{width:100%}
   .plate{font-size:.9rem;padding-top:.35rem}
   .door .tip{font-size:.9rem}
   .actions{font-size:.75rem;gap:1rem}
@@ -269,24 +309,35 @@ header.top::after{height:6px}
 #log{padding-top:clamp(14px,2vw,30px)}
 section.sec + section.sec::before,footer::before{
   width:var(--sheet);max-width:none;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.wrap h2{font-size:2.1rem;font-weight:520;line-height:1.08;letter-spacing:-.022em}
+.wrap h2+p{margin-top:.7em}
+/* safari's "pretty" evens out all the lines, and the letter would stop short of the nav's edge */
+.words p{text-wrap:wrap}
+/* the planter spreads the way the painting at the top does */
+.bed{position:relative;max-width:1180px;margin:0 auto;aspect-ratio:2000/875}
+.bed img{display:block;width:100%;height:100%;object-fit:cover}
+.bed a:hover{background:none}
+.stakes a{position:absolute;transform:translate(-50%,-50%) rotate(-1.4deg);white-space:nowrap;background:var(--paper);color:#1c2422;
+  font:500 .95rem/1.15 var(--serif);padding:3px 8px 2px;text-decoration:none;box-shadow:0 1px 0 rgba(0,0,0,.28),0 7px 12px -7px rgba(0,0,0,.7)}
+.stakes a:nth-child(even){transform:translate(-50%,-50%) rotate(1.2deg)}
+.stakes a:is(:hover,:focus-visible){background:#ffc45a;color:#1c2422;z-index:1}
+#garden .wrap{padding-bottom:26px}
+#garden .wrap.after{padding-top:14px;padding-bottom:clamp(38px,4vw,58px)}
+#garden .topics:empty{display:none}
 @media(min-width:900px){
-  .wrap h2{font-size:1.7rem;line-height:1.15}
   .wrap>p{line-height:1.52}
-  .wrap .more{margin-left:-3px}
-  .wrap .topics{margin-left:-2px}
 }
+.wrap .more{margin-left:-3px}
+.wrap .topics{margin-left:-2px}
 .wrap>p:last-child{margin-bottom:0}
 #hi .sub b{display:block;margin-bottom:.14em}
 @media not all and (min-width:900px){
-  .letter,.wrap{text-align:center}
-  .words,.wrap>p,.laws span{max-width:31rem;margin-inline:auto}
-  .wrap h2{font-size:1.7rem}
-  main .wrap>p{text-align:left}
-  .words p,#hi .sub:last-child,.row,.row .rd,.laws span,.sig-line{text-wrap:balance}
-  .refs{margin-inline:auto;max-width:29rem}
-  .key,.topics{justify-content:center}
+  .letter,footer .wrap{text-align:center}
+  .words,main .wrap,.laws span{max-width:31rem;margin-inline:auto}
+  .words p,.laws span,.sig-line{text-wrap:balance}
+  .refs{max-width:29rem}
   .key{column-gap:clamp(9px,3.6vw,18px)}
-  .topics{gap:7px 16px;max-width:26rem;margin-inline:auto}
+  .topics{gap:7px 16px}
   .sig{flex-direction:column;gap:.4rem}
   .sig-line{max-width:32ch}
   .laws li{flex-direction:column;align-items:center;gap:.22rem}
@@ -328,10 +379,20 @@ section.sec + section.sec::before,footer::before{
 
     <figure class="hero">
       <div class="easel" id="easel">
+        <span class="spill" aria-hidden="true"></span>
         <canvas id="painting" role="img" aria-label="my desk in lagos, painted in code. the old dell sits in the middle. the raspberry pi is on its left, beside the plant. the power meter is on the wall above the laptop, to the right of the bulb."></canvas>
-        <noscript><img class="still" src="art/bench-night-wide.webp" width="2000" height="1000" alt="the old dell, raspberry pi and power meter on my desk in lagos"><style>#painting{display:none}</style></noscript>
+        <canvas id="lamp" aria-hidden="true" hidden></canvas>
+        <noscript><picture><source media="(max-width:560px)" srcset="art/bench-night-tall.webp" width="1000" height="1200"><img class="still" src="art/bench-night-wide.webp" width="2000" height="1000" alt="the old dell, raspberry pi and power meter on my desk in lagos"></picture><style>#painting{display:none}</style></noscript>
         <div id="doors"></div>
         <svg class="pencil" id="pencil" aria-hidden="true"></svg>
+      </div>
+      <!-- the day: a dab of paint for every half hour, in the light the room has then -->
+      <div class="hours" id="hours" hidden>
+        <input id="hour" type="range" min="0" max="1439" step="1" aria-label="the hour in the painting">
+        <div class="dabs" id="dabs" aria-hidden="true"></div>
+        <span class="hand" aria-hidden="true"></span>
+        <output class="at" id="at" for="hour" aria-live="off"></output>
+        <button class="now" id="now" type="button" aria-label="back to the hour it is now" hidden>now</button>
       </div>
       <figcaption class="plate">
         <span><i id="ptitle">the bench, at night.</i> <a href="https://github.com/elijahadeb/website/tree/main/_tools/paint" target="_blank" rel="noopener"><span id="pstrokes">22,673</span> strokes in code</a></span>
@@ -405,7 +466,13 @@ section.sec + section.sec::before,footer::before{
       <p class="sub">a second brain, kept in public: distilled notes from papers,
         manuals, and the machine itself, mapped by concept and corrected in place.
         the log is a record; the garden is a state.</p>
-      <!-- one link per note in data.js; each opens that note in the garden's planter -->
+    </div>
+    <!-- the planter from the garden page. a tag for every note in data.js, on its stake -->
+    <div class="bed" id="bed">
+      <a href="garden.html" tabindex="-1" aria-hidden="true"><img id="plot" alt="" decoding="async"></a>
+      <nav class="stakes" id="stakes" aria-label="notes in the garden"></nav>
+    </div>
+    <div class="wrap after">
       <div class="topics" id="htopics"></div>
       <a class="more" href="garden.html">enter the garden</a>
     </div>
@@ -442,8 +509,11 @@ section.sec + section.sec::before,footer::before{
 </footer>
 
 <script src="data.js?v=c1c402d8"></script>
-<script src="art/bench.js"></script>
-<script src="easel.js?v=980ecbda"></script>
+<script src="art/bench.js?v=12f7fb51"></script>
+<script src="art/live.js?v=aa179e37"></script>
+<script src="art/garden.js?v=83806a95"></script>
+<script src="room.js?v=6223e7a3"></script>
+<script src="easel.js?v=efe693b3"></script>
 <script>
 (function(){
 "use strict";
@@ -467,45 +537,24 @@ function tickClock(){var p=fmt.format(new Date()).split(":");
   clock.textContent="lagos "+p[0]+":"+p[1]}
 tickClock();setInterval(tickClock,30000);
 
-/* The names in the letter point to the same coordinates the painter used.
-   Hover or focus to look. Tap to keep a mark. Escape clears the desk. */
-var easelEl=q("#easel"), pencil=q("#pencil"), box=q("#doors");
+/* the painting. room.js lights it while you watch: the lamp can be carried, and the sun
+   goes over at the hour it does in lagos. where it can't (no webgl2, a slow line, data
+   saver) easel.js shows the two pictures bench.py painted, one by night and one by day.
+
+   the names in the letter point to the same coordinates the painter used. hover or focus
+   and the lamp goes there. tap to keep it there. escape clears the desk. */
+var easelEl=q("#easel"), pencil=q("#pencil"), box=q("#doors"), spill=q(".spill");
 var themeBtn=q("#theme"), replay=q("#replay"), explore=q("#explore");
-var motion=matchMedia("(prefers-reduced-motion: reduce)");
+var motion=matchMedia("(prefers-reduced-motion: reduce)"), narrow=matchMedia("(max-width: 560px)");
 var playing=false, showLabels=false, pinned="", looking="", lastView="";
 var gate0=DS.gates[0];
 var opening=q("#hey"), finds=Array.from(opening.querySelectorAll("[data-find]"));
-var cues=[];
+var cues=[], room=null, easel=null, net=navigator.connection||{};
+var bulb=null, bulbAt="", wide=0, tall=0;                 /* the lamp's own door, and the size of the picture */
 
-/* The green channel is the order of the finishing strokes. Sample the middle of
-   each item when the existing order map is decoded. These are positions from
-   bench.js, so the underlines still follow the painting after a repaint. */
-function scheduleInk(pixels,w,h){
-  var spots=scene().spots;
-  cues=[];
-  finds.forEach(function(el){
-    var s=spots[el.dataset.find], samples=[];
-    if(!s)return;
-    for(var y=2;y<=8;y++)for(var x=2;x<=8;x++){
-      var col=Math.floor(w*(s[0]+x*s[2]/10)), row=Math.floor(h*(s[1]+y*s[3]/10));
-      var ink=pixels[4*(row*w+col)+1];
-      if(ink)samples.push(ink);
-    }
-    samples.sort(function(a,b){return a-b});
-    if(samples.length)cues.push({at:samples[Math.floor(samples.length*.15)],el:el});
-  });
-  cues.sort(function(a,b){return a.at-b.at});
-}
-function progress(fraction,detail){
-  if(fraction===1){playback(false);return}
-  while(cues.length&&cues[0].at<=detail)cues.shift().el.classList.add("inked");
-}
-var easel=window.DSEasel&&window.DSART?window.DSEasel(q("#painting"),{
-  art:"art/",meta:ART,wide:true,
-  onorder:scheduleInk,onprogress:progress
-}):null;
 function mode(){return root.dataset.theme==="dark"?"night":"day"}
-function scene(){return ART[mode()+"-"+(easel?easel.view():"wide")]}
+function scene(){return room?DSROOM[room.view()||wanted()]:ART[mode()+"-"+(easel?easel.view():"wide")]}
+function wanted(){return narrow.matches?"tall":"wide"}
 function playback(on){
   playing=on;
   opening.classList.toggle("inking",on);
@@ -515,21 +564,225 @@ function playback(on){
   replay.setAttribute("aria-label",on?"finish the painting now":"replay the brush strokes");
   replay.classList.toggle("playing",on);
 }
-function paint(play,fast){
-  var m=scene();
-  q("#ptitle").textContent=mode()==="night"?"the bench, at night.":"the bench, by day.";
-  if(m)q("#pstrokes").textContent=m.strokes.toLocaleString("en-US");
-  if(!easel||!m){
-    q("#painting").style.background="url(art/bench-"+mode()+"-wide.webp) center/contain no-repeat";
-    return;
-  }
-  lastView=easel.view();
-  replay.hidden=motion.matches;
-  playback(play&&!motion.matches);
-  easel.show(mode(),playing,fast);
+/* a name is underlined when the replay has painted the thing it names */
+function inkUpTo(at){while(cues.length&&cues[0].at<=at)cues.shift().el.classList.add("inked")}
+function cue(when){
+  cues=finds.map(function(el){return {at:when(el.dataset.find),el:el}})
+    .filter(function(c){return c.at!==undefined}).sort(function(a,b){return a.at-b.at});
 }
-replay.addEventListener("click",function(){paint(!playing,false)});
-motion.addEventListener("change",function(){paint(false)});
+
+/* --- lit live --- */
+function light(){
+  if(!window.DSRoom||!window.DSROOM||net.saveData||/2g/.test(net.effectiveType||""))return null;
+  return DSRoom(q("#painting"),q("#lamp"),{art:"art/",meta:DSROOM,still:motion.matches,any:!!window.DSANY,
+    onstroke:inkUpTo,
+    ondone:function(){playback(false);tour()},
+    onlamp:function(u,v,r,on){
+      var at=(u*wide).toFixed(1)+"px,"+(v*tall).toFixed(1)+"px";
+      if(at!==bulbAt){
+        bulbAt=at;spill.style.transform="translate("+at+")";
+        if(bulb){bulb.style.left=u*100+"%";bulb.style.top=v*100+"%"}
+      }
+      on=on.toFixed(2);if(on!==spill.style.opacity)spill.style.opacity=on;
+    },
+    onfail:function(){                               /* the graphics card gave up: hang the painted pictures instead */
+      room=null;hoursEl.hidden=true;q("#lamp").hidden=true;spill.style.opacity=0;
+      var c=q("#painting"),n=c.cloneNode(false);n.removeAttribute("width");n.removeAttribute("height");c.replaceWith(n);
+      hang();paint(false);doors();trace("",false);
+    }});
+}
+
+/* --- or painted beforehand: two pictures, and the order their strokes went down --- */
+function scheduleInk(pixels,w,h){
+  var spots=scene().spots;
+  cue(function(id){
+    var s=spots[id],samples=[];
+    if(!s)return;
+    for(var y=2;y<=8;y++)for(var x=2;x<=8;x++){
+      var ink=pixels[4*(Math.floor(h*(s[1]+y*s[3]/10))*w+Math.floor(w*(s[0]+x*s[2]/10)))+1];
+      if(ink)samples.push(ink);
+    }
+    samples.sort(function(a,b){return a-b});
+    return samples[Math.floor(samples.length*.15)];
+  });
+}
+function hang(){
+  easel=window.DSEasel&&window.DSART?DSEasel(q("#painting"),{art:"art/",meta:ART,narrow:narrow.media,onorder:scheduleInk,
+    onprogress:function(f,detail){if(f===1)playback(false);else inkUpTo(detail)}}):null;
+}
+
+function paint(play,fast){
+  var m;
+  if(room){
+    playback(play&&!motion.matches);
+    lastView=wanted();m=DSROOM[lastView];
+    if(playing)cue(function(id){return m.done[id]});
+    if(room.view()===lastView){if(playing)room.play();else room.finish()}
+    else room.show(lastView,playing);
+  }else{
+    m=scene();
+    q("#ptitle").textContent=mode()==="night"?"the bench, at night.":"the bench, by day.";
+    if(easel&&m){
+      lastView=easel.view();
+      playback(play&&!motion.matches);
+      easel.show(mode(),playing,fast);
+    }else q("#painting").style.background="url(art/bench-"+mode()+"-wide.webp) center/contain no-repeat";
+  }
+  if(m)q("#pstrokes").textContent=m.strokes.toLocaleString("en-US");
+  replay.hidden=motion.matches||!(room||easel);
+}
+replay.addEventListener("click",function(){endTour();paint(!playing,false)});
+
+/* --- the hour. one dab of paint for every half hour, mixed to the light the room has
+   then. the painting keeps lagos time until someone takes hold of the day --- */
+var hoursEl=q("#hours"), hourIn=q("#hour"), nowBtn=q("#now"), atEl=q("#at"), hand=q(".hand");
+var minute=0, held=false, lampWish=null, dark=null, visiting=false, gliding=0, today=1;
+function lagosNow(){
+  var d=new Date(Date.now()+3600000);
+  today=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5);
+  return d.getUTCHours()*60+d.getUTCMinutes();
+}
+function hhmm(m){m=Math.round(m);return pad2(Math.floor(m/60)%24)+":"+pad2(m%60)}
+function isDay(m){return m>=420&&m<1140}
+function say(m,el){
+  return el<-7?"at night":el<2?(m<720?"at dawn":"at dusk"):m<690?"in the morning":m>720&&el<14?"in the evening":"by day";
+}
+function lamplight(){return visiting||(lampWish===null?dark:lampWish)}
+function setHour(m,hold){
+  minute=Math.max(0,Math.min(1439,m));held=hold;
+  var s=room.hour(today,minute), down=s.el<1;
+  if(down!==dark){dark=down;lampWish=null}           /* the lamp comes on by itself when the sun is down */
+  room.lampOn(lamplight());
+  turn(isDay(minute)?"light":"dark",hold);
+  var words=hhmm(minute);
+  if(words===atEl.textContent&&hold===!nowBtn.hidden)return;
+  var t=minute/1440;
+  hand.style.left=t*100+"%";
+  atEl.style.left="clamp(2.6ch,"+t*100+"%,100% - 2.6ch)";
+  atEl.textContent=words;
+  hourIn.value=Math.round(minute);
+  hourIn.setAttribute("aria-valuetext",words+" in lagos, "+(lamplight()?"the lamp is on":"daylight"));
+  var title="the bench, "+say(minute,s.el)+".",p=q("#ptitle");if(p.textContent!==title)p.textContent=title;
+  var n=lagosNow()/1440, near=Math.abs(n-t)*wide<52;
+  nowBtn.hidden=!hold||near;nowBtn.style.left="clamp(2ch,"+n*100+"%,100% - 2ch)";
+  lampLabel();
+}
+/* walk the day to another hour, by way of the hours between */
+function glide(to,hold){
+  cancelAnimationFrame(gliding);
+  if(motion.matches||doc.hidden){setHour(to,hold);return}
+  var from=minute,t0=performance.now(),ms=900+Math.min(2300,Math.abs(to-from)*4.2);
+  gliding=requestAnimationFrame(function step(t){
+    var k=Math.min(1,Math.max(0,(t-t0)/ms)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    setHour(from+(to-from)*e,k<1||hold);
+    if(k<1)gliding=requestAnimationFrame(step);
+  });
+}
+function day(){
+  var frag=doc.createDocumentFragment();
+  /* the colours a day goes through, by how high the sun is */
+  var sky=[[-90,[52,63,122]],[-12,[58,66,130]],[-7,[92,84,150]],[-3,[156,98,150]],[0,[222,116,88]],[4,[240,160,76]],[11,[236,200,122]],[24,[150,196,176]],[60,[104,176,186]]];
+  for(var i=0;i<48;i++){
+    var el=DSRoom.sun(today,i*30+15).el,k=0,c=doc.createElement("i");
+    while(k<sky.length-2&&el>sky[k+1][0])k++;
+    var a=sky[k],b=sky[k+1],t=Math.max(0,Math.min(1,(el-a[0])/(b[0]-a[0])));
+    c.style.background="rgb("+a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*t)})+")";
+    c.style.setProperty("--i",(i*5+2)%12);
+    frag.appendChild(c);
+  }
+  q("#dabs").replaceChildren(frag);
+  hoursEl.hidden=false;
+}
+function openDay(){
+  lagosNow();day();
+  var n=lagosNow(),same=isDay(n)===(mode()==="day");
+  setHour(same?n:mode()==="day"?930:1260,!same);
+  setInterval(function(){if(room&&!held&&!hoursEl.matches(".taken"))setHour(lagosNow(),false)},20000);
+}
+function hourAt(e){
+  var r=hoursEl.getBoundingClientRect(),m=(e.clientX-r.left)/r.width*1440;
+  cancelAnimationFrame(gliding);endTour();
+  setHour(Math.round(m/5)*5,true);
+}
+hoursEl.addEventListener("pointerdown",function(e){
+  if(e.target===nowBtn||e.button)return;
+  hoursEl.setPointerCapture(e.pointerId);hoursEl.classList.add("taken");
+  if(e.pointerType==="mouse")hourAt(e);
+});
+hoursEl.addEventListener("pointermove",function(e){if(hoursEl.matches(".taken"))hourAt(e)});
+hoursEl.addEventListener("pointerup",function(e){if(hoursEl.matches(".taken"))hourAt(e);hoursEl.classList.remove("taken")});
+hoursEl.addEventListener("pointercancel",function(){hoursEl.classList.remove("taken")});
+hourIn.addEventListener("keydown",function(e){
+  var by={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10,PageUp:60,PageDown:-60}[e.key];
+  var to=by?minute+by:e.key==="Home"?0:e.key==="End"?1439:null;
+  if(to===null)return;
+  e.preventDefault();cancelAnimationFrame(gliding);setHour(to,true);
+});
+hourIn.addEventListener("input",function(){if(room)setHour(+hourIn.value,true)});
+nowBtn.addEventListener("click",function(){glide(lagosNow(),false);hourIn.focus({preventScroll:true,focusVisible:false})});
+
+/* --- the lamp --- */
+var LEAN={meter:[-.13,.13,.13],pi:[.05,.21,.06],laptop:[.20,.20,.24]};      /* metres off the thing it goes to look at */
+function carry(id){
+  if(!room)return;
+  var s=id&&scene().spots[id],p=s&&room.at(s[0]+s[2]/2,s[1]+s[3]/2);
+  visiting=!!p;
+  room.lampOn(lamplight());
+  if(p)room.carry(p.map(function(v,i){return v+LEAN[id][i]}));else room.drop();
+}
+function pull(){                                     /* a tug on the cord */
+  lampWish=!room.isOn();visiting=false;room.lampOn(lampWish);room.nudge();lampLabel();
+}
+function lampLabel(){
+  if(bulb&&room)bulb.setAttribute("aria-label","turn the lamp "+(room.isOn()?"off":"on"));
+}
+/* the pointer carries it by night. pressed and dragged, it lights and comes along at any hour */
+var press=null, dropping=0, swallowed=false;
+function under(e){var r=easelEl.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r.width]}
+function follow(e,lift){
+  var p=under(e),b=scene().spots.bulb,w=p[2];
+  clearTimeout(dropping);endTour();
+  /* near its own hook it goes home, so it can be reached */
+  if(e.pointerType==="mouse"&&!press&&Math.hypot((p[0]-b[0]-b[2]/2)*w,(p[1]-b[1]-b[3]/2)*w*DSROOM[room.view()].h/DSROOM[room.view()].w)<w*.05)room.drop();
+  else room.hold(p[0],p[1],lift);
+}
+easelEl.addEventListener("pointerdown",function(e){
+  if(!room||playing||e.button)return;
+  press={x:e.clientX,y:e.clientY,id:e.pointerId,on:false};swallowed=false;
+});
+easelEl.addEventListener("pointermove",function(e){
+  if(!room||playing)return;
+  if(press&&!press.on&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7){
+    if(pinned)clearDesk();
+    press.on=swallowed=true;visiting=true;room.lampOn(true);easelEl.classList.add("carrying");
+    try{easelEl.setPointerCapture(press.id)}catch(x){}
+  }
+  if(press&&press.on)follow(e,e.pointerType==="mouse"?.05:.17);
+  else if(e.pointerType==="mouse"&&!pinned&&room.isOn())follow(e);
+});
+function letGo(wait){
+  if(press&&press.on)visiting=false;
+  press=null;easelEl.classList.remove("carrying");clearTimeout(dropping);
+  dropping=setTimeout(function(){if(room&&!pinned&&!looking){visiting=false;room.lampOn(lamplight());room.drop()}},wait);
+}
+easelEl.addEventListener("pointerup",function(e){if(press&&room)letGo(e.pointerType==="mouse"?60:1500)});
+easelEl.addEventListener("pointercancel",function(){if(press&&room)letGo(400)});
+easelEl.addEventListener("pointerleave",function(e){if(room&&e.pointerType==="mouse"&&!(press&&press.on)&&!pinned)letGo(60)});
+easelEl.addEventListener("click",function(e){if(swallowed){e.preventDefault();e.stopPropagation();swallowed=false}},true);
+easelEl.addEventListener("dragstart",function(e){e.preventDefault()});
+
+/* when the last stroke is down, the lamp goes to look at each thing the letter names */
+var touring=0;
+function tour(){
+  var ids=["meter","pi","laptop"],i=0,r=easelEl.getBoundingClientRect();
+  if(!room||motion.matches||pinned||looking||r.top>innerHeight*.72||r.bottom<innerHeight*.3)return;
+  touring=setTimeout(function next(){
+    var id=ids[i++]||"";
+    looking=id;trace(id,true);carry(id);
+    touring=id?setTimeout(next,1350):0;
+  },1500);
+}
+function endTour(){if(!touring)return;clearTimeout(touring);touring=0;looking="";trace(pinned,false);carry(pinned)}
 
 var locations={
   laptop:"in the middle of the desk",
@@ -567,38 +820,44 @@ function trace(id,animate){
   draw(d,"#181929",width+2.6,.65);draw(d,"#ffdf82",width,1);
 }
 function see(id){
+  endTour();
   if(id)labels(false);
   if(id===looking)return;
-  looking=id;trace(looking||pinned,true);
+  looking=id;trace(looking||pinned,true);carry(looking||pinned);
 }
 function clearDesk(){
-  pinned="";looking="";labels(false);trace("",false)
+  endTour();
+  pinned="";looking="";labels(false);trace("",false);carry("")
 }
-if(easel) finds.forEach(function(el){
-  var id=el.dataset.find;
-  el.disabled=false;
-  el.setAttribute("aria-controls","easel");
-  el.setAttribute("aria-label",el.textContent+" — locate "+locations[id]+" in the painting");
-  el.setAttribute("aria-pressed","false");
-  el.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")see(id)});
-  el.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&looking===id)see("")});
-  el.addEventListener("focus",function(){if(el.matches(":focus-visible"))see(id)});
-  el.addEventListener("blur",function(){if(looking===id)see("")});
-  el.addEventListener("click",function(){
-    var active=looking||pinned;
-    labels(false);pinned=pinned===id?"":id;looking="";
-    trace(pinned,active!==pinned);
-    if(!pinned)return;
-    /* A tap asks to see the object now, even during the underdrawing. */
-    if(playing)paint(false);
-    var area=easelEl.getBoundingClientRect(),s=scene().spots[id];
-    var bottom=area.top+area.height*(s[1]+s[3]*1.14);
-    if(bottom>innerHeight-20)window.scrollBy({top:bottom-innerHeight+20,behavior:motion.matches?"instant":"smooth"});
+function ready(){
+  finds.forEach(function(el){
+    var id=el.dataset.find;
+    el.disabled=false;
+    el.setAttribute("aria-controls","easel");
+    el.setAttribute("aria-label",el.textContent+" — locate "+locations[id]+" in the painting");
+    el.setAttribute("aria-pressed","false");
+    el.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")see(id)});
+    el.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&looking===id)see("")});
+    el.addEventListener("focus",function(){if(el.matches(":focus-visible"))see(id)});
+    el.addEventListener("blur",function(){if(looking===id)see("")});
+    el.addEventListener("click",function(){
+      endTour();
+      var active=looking||pinned;
+      labels(false);pinned=pinned===id?"":id;looking="";
+      trace(pinned,active!==pinned);
+      /* A tap asks to see the object now, even during the underdrawing. */
+      if(pinned&&playing)paint(false);
+      carry(pinned);
+      if(!pinned)return;
+      var area=easelEl.getBoundingClientRect(),s=scene().spots[id];
+      var bottom=area.top+area.height*(s[1]+s[3]*1.14);
+      if(bottom>innerHeight-20)window.scrollBy({top:bottom-innerHeight+20,behavior:motion.matches?"instant":"smooth"});
+    });
   });
-});
+}
 doc.addEventListener("keydown",function(e){if(e.key==="Escape")clearDesk()});
 doc.addEventListener("pointerdown",function(e){
-  if(!e.target.closest("[data-find],#explore,#theme,#replay,#doors")&&(pinned||showLabels))clearDesk()
+  if(!e.target.closest("[data-find],#explore,#theme,#replay,#doors,#hours")&&(pinned||showLabels))clearDesk()
 });
 
 function labels(on){
@@ -608,12 +867,13 @@ function labels(on){
   explore.textContent=on?"hide labels":"show labels";
 }
 explore.addEventListener("click",function(){
-  pinned=looking="";trace("",false);labels(!showLabels);
+  var on=!showLabels;
+  clearDesk();labels(on);
 });
 function doors(){
   var m=scene();
   if(!m||!m.spots)return;
-  var light=mode()==="night"?"day":"night";
+  var next=mode()==="night"?"day":"night";
   var dest=[
     ["rig","https://x.com/elijahadeb","x","timelapses on x"],
     ["planner","log.html","log","the build log"],
@@ -621,11 +881,11 @@ function doors(){
     ["plant","garden.html","garden","the garden"],
     ["laptop","#bench","hardware","the old dell and the hardware on my desk"],
     ["meter",gate0&&gate0.date?gate0.page:"log.html#gates","gates","the measurement gates"],
-    ["bulb",null,light,"switch to "+light]
+    ["bulb",null,room?"lamp":next,room?"":"switch to "+next]
   ];
   /* The phone hangs in front of the planner. Divide their overlapping boxes
      at the phone's edges, leaving each object a distinct place to tap. */
-  var width=easelEl.clientWidth, minTap=28/width;
+  var width=wide=easelEl.clientWidth, minTap=28/width;tall=easelEl.clientHeight;
   var meter=m.spots.meter,phone=m.spots.rig;
   var phoneLeft=meter[0]+(meter[2]+Math.max(minTap,meter[2]))/2+.002;
   var phoneRight=Math.max(phone[0]+phone[2],phoneLeft+minTap);
@@ -639,7 +899,7 @@ function doors(){
       if(d[1]){
         el.href=d[1];
         if(/^https:/.test(d[1])){el.target="_blank";el.rel="noopener"}
-      }else{el.type="button";el.addEventListener("click",toggle)}
+      }else{el.type="button";el.addEventListener("click",function(){if(room)pull();else toggle()})}
       var tip=doc.createElement("span");tip.className="tip";tip.setAttribute("aria-hidden","true");
       el.appendChild(tip);box.appendChild(el);
     }
@@ -647,18 +907,24 @@ function doors(){
     if(d[0]==="rig")s=[phoneLeft,s[1],phoneRight-phoneLeft,s[3]];
     if(d[0]==="planner")s=[phoneRight,s[1],s[0]+s[2]-phoneRight,s[3]];
     var x=s[0]+s[2]/2,y=s[1]+s[3]/2;
-    if(d[0]==="rig"&&width<610)y+=(width<345 ? .113 : .077);
     el.style.cssText="left:"+x*100+"%;top:"+y*100+"%;width:"+s[2]*100+"%;height:"+s[3]*100+"%";
   });
-  fitTips();
+  bulb=box.querySelector("[data-spot=bulb]");bulbAt="";
+  lampLabel();fitTips();
 }
+/* keep every name inside the picture, and off its neighbours when they are all showing */
 function fitTips(){
-  var frame=easelEl.getBoundingClientRect();
+  var frame=easelEl.getBoundingClientRect(),laid=[];
   Array.from(box.querySelectorAll(".tip")).forEach(function(t){
-    t.style.left="";
+    t.style.left=t.style.top="";
     var r=t.getBoundingClientRect();
-    var offset=Math.max(0,frame.left+3-r.left)+Math.min(0,frame.right-3-r.right);
-    if(offset)t.style.left=offset+"px";
+    var dx=Math.max(0,frame.left+3-r.left)+Math.min(0,frame.right-3-r.right),dy=0;
+    laid.forEach(function(o){
+      if(r.left+dx<o.right+3&&r.right+dx>o.left-3&&r.top+dy<o.bottom+2&&r.bottom+dy>o.top-2)dy=o.bottom+3-r.top;
+    });
+    if(dx)t.style.left=dx+"px";
+    if(dy)t.style.top=dy+"px";
+    laid.push({left:r.left+dx,right:r.right+dx,top:r.top+dy,bottom:r.bottom+dy});
   });
 }
 function themeLabel(){
@@ -666,26 +932,79 @@ function themeLabel(){
   themeBtn.querySelector("span").textContent=next;
   themeBtn.setAttribute("aria-label","switch to "+next);
 }
+/* the page is lit like the room: paper by day, the night's ground after seven */
+var wantTheme=root.dataset.theme;
+function turn(theme,keep,then){
+  if(keep)try{sessionStorage.setItem("ds-theme",theme)}catch(e){}
+  if(wantTheme===theme)return;
+  wantTheme=theme;
+  function flip(){                                   /* by the time the browser is ready, the hour may have moved back */
+    if(root.dataset.theme===wantTheme)return;
+    root.dataset.theme=wantTheme;
+    q('meta[name="theme-color"]').setAttribute("content",wantTheme==="light"?"#DDE4DC":"#10142A");
+    themeLabel();plant();drawOrb();
+    if(then)then();
+  }
+  if(!doc.startViewTransition||motion.matches||doc.hidden||doc.readyState!=="complete")return flip();
+  var fade=doc.startViewTransition(flip);
+  [fade.ready,fade.finished].forEach(function(p){p.catch(function(){})});       /* a fade cut short by the next one is fine */
+}
 function toggle(){
-  var light=root.dataset.theme!=="light";
-  root.dataset.theme=light?"light":"dark";
-  q('meta[name="theme-color"]').setAttribute("content",light?"#DDE4DC":"#10142A");
-  try{sessionStorage.setItem("ds-theme",root.dataset.theme)}catch(e){}
-  themeLabel();drawOrb();paint(true,true);doors();trace(looking||pinned,false);
+  var night=mode()==="night",n;
+  endTour();
+  if(room){
+    n=lagosNow();
+    if(isDay(n)===night)glide(n,false);else glide(night?930:1260,true);
+    return;
+  }
+  turn(night?"light":"dark",true,function(){paint(true,true);doors();trace(looking||pinned,false)});
 }
+
+/* the planter, from the garden page: its stakes are the notes. it is only fetched when
+   it is about to be seen. notes it has no stake for yet are listed under it */
+var bed=q("#bed"), plot=q("#plot"), stakes=q("#stakes"), PLANTER=window.DSGARDEN||{}, bedNear=false;
+function plant(){
+  if(!bed)return;
+  var view=narrow.matches?"tall":"wide",m=PLANTER[mode()+"-"+view],notes=DS.garden.notes,left=[];
+  if(!m){bed.hidden=true;left=notes}
+  else{
+    bed.style.aspectRatio=m.w+"/"+m.h;
+    if(bedNear)plot.src="art/garden-"+mode()+"-"+view+".webp";
+    stakes.replaceChildren();
+    notes.forEach(function(n){
+      var s=m.plants&&m.plants[n.id];
+      if(!s){left.push(n);return}
+      var a=doc.createElement("a");a.href="garden.html#"+n.id;a.textContent=n.label;
+      a.style.left=s.label[0]*100+"%";a.style.top=s.label[1]*100+"%";
+      stakes.appendChild(a);
+    });
+    /* no room for the tags side by side: they go in the list instead */
+    var last=-1e9,f=bed.getBoundingClientRect(),tight=false;
+    Array.from(stakes.children).map(function(a){return a.getBoundingClientRect()})
+      .sort(function(a,b){return a.left-b.left}).forEach(function(r){if(r.left<last+6||r.left<f.left||r.right>f.right)tight=true;last=r.right});
+    stakes.hidden=tight;if(tight)left=notes;
+  }
+  q("#htopics").innerHTML=left.map(function(n){return '<a href="garden.html#'+esc(n.id)+'">'+esc(n.label)+'</a>'}).join("");
+}
+if(bed)new IntersectionObserver(function(e,o){if(e[0].isIntersecting){bedNear=true;o.disconnect();plant()}},{rootMargin:"900px"}).observe(bed);
+
+/* open the page */
 var painted=false;try{painted=sessionStorage.getItem("ds-painted")==="1"}catch(e){}
-paint(!painted,false);doors();themeLabel();themeBtn.hidden=false;
-if(easel)try{sessionStorage.setItem("ds-painted","1")}catch(e){}
+room=light();
+if(room){q("#lamp").hidden=false;openDay()}else hang();
+if(room||easel){ready();try{sessionStorage.setItem("ds-painted","1")}catch(e){}}
+paint(!painted,false);doors();themeLabel();themeBtn.hidden=false;plant();
 themeBtn.addEventListener("click",toggle);
+motion.addEventListener("change",function(){if(room)room.still(motion.matches);paint(false)});
 var roomTimer;
-function fitRoom(){
-  if(easel&&easel.view()!==lastView){paint(false)}
-  doors();trace(looking||pinned,false);
-}
 window.addEventListener("resize",function(){
-  clearTimeout(roomTimer);roomTimer=setTimeout(fitRoom,225);
+  clearTimeout(roomTimer);roomTimer=setTimeout(function(){
+    if(room){if(wanted()!==lastView)paint(false);else room.resize()}
+    else if(easel&&easel.view()!==lastView)paint(false);
+    doors();trace(looking||pinned,false);plant();
+  },225);
 });
-doc.fonts.ready.then(fitTips);
+doc.fonts.ready.then(function(){fitTips();plant()});
 
 /* ignition — year one, counted in working days.
    day 001 is 08.31.26, lagos. PAUSES are calendar ranges (lagos dates, both ends
@@ -785,8 +1104,6 @@ function row(tag,it,k,label,after){
 var w0=DS.writings.filter(function(w){return w.date})[0]||DS.writings[0];
 q("#hgate").innerHTML=gate0?row("gate",gate0,"g","in progress",gate0.status==="next"?"":", "+gate0.status):"";
 q("#hwrite").innerHTML=w0?row(w0.kind,w0,"n","being written"):"";
-q("#htopics").innerHTML=DS.garden.notes.map(function(n){
-  return '<a href="garden.html#'+esc(n.id)+'">'+esc(n.label)+'</a>'}).join("");
 if(!reduced){var vi=0;setInterval(function(){vi++;
   Array.prototype.forEach.call(doc.querySelectorAll(".verb"),function(el){
     var v=VERBS[el.getAttribute("data-k")];el.textContent=v[vi%v.length]})},2600)}

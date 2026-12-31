@@ -85,6 +85,7 @@ class Canvas:
         self.order = np.zeros((H, W), F)
         self.n = 0
         self.frame = None          # where paint may land; outside it the ground shows
+        self.tap = None            # someone to tell about every stroke (live.py listens)
         self.tooth = self._tooth()
 
     def _tooth(self):
@@ -205,6 +206,8 @@ class Canvas:
             hh = self.h[y0:y1, x0:x1]
             hh[:] = hh * (1 - a) + a * thick * (ridge + bead) * (1.0 - 0.5 * thin)
         self.n += 1
+        if self.tap is not None:
+            self.tap(color, a, tint, pickup, (y0, y1, x0, x1))
         self.order[y0:y1, x0:x1][a > 0.35] = self.n
 
     def line(self, p, q, width, color, bow=0.0, **kw):
@@ -268,7 +271,7 @@ class Canvas:
             a = (ang(x, y) if callable(ang) else ang) + r.normal(0, angjit)
             w = (width(x, y) if callable(width) else width) * r.uniform(0.8, 1.2)
             l = length * r.uniform(0.6, 1.3) * 0.5
-            col = np.asarray(color(x, y) if callable(color) else color, F)
+            col = np.asanyarray(color(x, y) if callable(color) else color, F)
             if col is None:
                 continue
             col = col * (1.0 + r.normal(0, coljit)) + r.normal(0, coljit * 0.35, 3)
