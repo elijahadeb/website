@@ -64,7 +64,7 @@ h1,h2{margin:0}
 p{margin:.8em 0}
 button{font:inherit;color:var(--dim);background:none;border:0;cursor:pointer;padding:6px 8px;margin:-6px -8px}
 
-.wrap{max-width:var(--w);margin-inline:auto;padding:54px 20px}
+.wrap{width:var(--sheet);margin-inline:auto;padding-block:clamp(38px,4vw,58px)}
 
 /* the year, one dab of paint per day: red for a day worked, blue-grey for a day
    rested (the same marks as the wall planner in the painting), the lamp's colour
@@ -88,14 +88,10 @@ a.cell:hover{background:var(--ink)}
 .key i{display:inline-block;width:9px;height:15px;margin-right:6px;vertical-align:-3px;
   -webkit-mask:url("art/dabs.png") 0 0/1200% 100% no-repeat;mask:url("art/dabs.png") 0 0/1200% 100% no-repeat}
 
-/* row lists */
+/* Keep each entry and its description together in reading order. */
 .rows{margin-top:14px}
-.row{display:flex;justify-content:space-between;gap:18px;align-items:baseline;
-  padding:10px 0;text-decoration:none;color:var(--ink)}
-.row .rl{display:flex;gap:0 1ch;min-width:0;flex:1;align-items:baseline}
-.row .rt{min-width:0}
-.row .rg{flex-shrink:0;color:var(--mute);white-space:pre}
-.row .rd{color:var(--mute);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
+.row{display:block;padding:10px 0;text-decoration:none;color:var(--ink)}
+.row .rd{display:block;margin-top:.22em;color:var(--mute);font-variant-numeric:tabular-nums}
 .more{display:inline-block;margin-top:12px}
 .topics{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 22px}
 .topics a{color:var(--dim)}
@@ -104,17 +100,18 @@ a.cell:hover{background:var(--ink)}
 /* what is being done to an unpublished piece, said one word at a time */
 .verb{color:var(--ember);font-size:.74rem}
 
-/* the three photographs the painting was worked up from, pinned like references */
-.refs{display:flex;flex-wrap:wrap;gap:26px 30px;margin:26px 0 30px;align-items:flex-end}
-.refs figure{position:relative;margin:0;padding:14px 14px 9px;background:var(--paper);
+/* The photos have the same height. Their natural widths set their relative
+   shares of the row, leaving each paper border the same thickness. */
+.refs{display:flex;container-type:inline-size;gap:clamp(10px,4%,26px);margin:30px 0;align-items:stretch;max-width:34rem}
+.refs figure{position:relative;min-width:0;flex:189 1 0;margin:0;padding:clamp(6px,2.6%,14px) clamp(6px,2.6%,14px) 8px;background:var(--paper);
   box-shadow:0 1px 0 rgba(0,0,0,.25),0 10px 22px -12px rgba(0,0,0,.55)}
-.refs figure:nth-child(1){transform:rotate(-1.6deg)}
+.refs figure:nth-child(1){flex-grow:389;transform:rotate(-1.6deg)}
 .refs figure:nth-child(2){transform:rotate(1.2deg)}
 .refs figure:nth-child(3){transform:rotate(-.7deg)}
-.refs figure::before{content:"";position:absolute;left:50%;top:-9px;width:54px;height:18px;margin-left:-27px;
+.refs figure::before{content:"";position:absolute;left:50%;top:-9px;width:min(54px,70%);height:18px;translate:-50% 0;
   background:rgba(222,196,120,.72);transform:rotate(-2deg)}
-.refs img{display:block;height:150px;width:auto}
-.refs figcaption{margin-top:8px;font-size:.68rem;color:#2a3230}
+.refs img{display:block;width:100%;height:auto}
+.refs figcaption{margin-top:8px;font-size:.63rem;font-size:clamp(.56rem,3.25cqi,.7rem);line-height:1.4;text-align:center;color:#2a3230}
 
 /* footer */
 footer .wrap{padding-block:44px 40px}
@@ -124,31 +121,25 @@ footer .wrap{padding-block:44px 40px}
 .sig-name{text-decoration:none}
 .sig-line{color:var(--mute)}
 .laws{list-style:none;margin:26px 0 0;padding:0;color:var(--dim)}
-.laws li{display:grid;grid-template-columns:7ch minmax(0,1fr);align-items:baseline}
-.laws b{color:var(--ember);font-size:.74rem}
+.laws li{display:flex;align-items:baseline}
+.laws b{flex:none;min-width:7ch;color:var(--ember);font-size:.74rem}
 
 @media (max-width:700px){
-  .wrap{padding:40px 18px}
-  .row{flex-wrap:wrap;gap:0 18px}
-  #bench-list .row{display:block}
-  #bench-list .row .rd{display:block;white-space:normal}
-  .refs img{height:112px}
-  .laws li{grid-template-columns:1fr}
+  .wrap{padding-block:36px}
 }
 @media (prefers-reduced-motion:reduce){.tk,.cell.today{animation:none}}
 </style>
 <link rel="stylesheet" href="site.css">
 <style>
-/* One short letter above the original bench. */
+/* The painting and the single column below it share the same edges. */
 :root{
   --sheet:min(90vw,66rem);
   --sheet:min(90vw,clamp(56rem,106svh + 7rem,78rem));
-  --letter:var(--sheet);
   --veil:color-mix(in srgb,var(--bg) 58%,transparent);
 }
 body,header.top{background-image:linear-gradient(var(--veil),var(--veil)),url("art/grain.png")}
 button[hidden]{display:none!important}
-header.top .bar,header.top::after,.letter{width:var(--letter);max-width:none;margin-inline:auto}
+header.top .bar,header.top::after,.letter{width:var(--sheet);max-width:none;margin-inline:auto}
 header.top .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:clamp(58px,7.6svh,76px);padding:0}
 header.top::after{height:6px}
 .mark{white-space:nowrap;font-size:1.54rem;letter-spacing:-.02em}
@@ -232,39 +223,37 @@ header.top::after{height:6px}
   .letter h1{font-size:4.25vw}
   .words p{font-size:1.21rem}
 }
-@media(max-width:899px){
-  :root{--sheet:92vw;--letter:89vw}
-  .letter{grid-template-areas:"hello links" "words words";grid-template-columns:1fr auto;row-gap:1.15rem;padding:2rem 0 1.95rem}
+@media not all and (min-width:900px){
+  :root{--sheet:min(89vw,43rem)}
+  .letter{grid-template-areas:"hello" "words" "links";grid-template-columns:minmax(0,1fr);row-gap:1.15rem;padding:2rem 0 1.95rem}
   .letter h1{font-size:clamp(2.35rem,7vw,3.25rem)}
-  .letter .links{margin:0;gap:1rem;align-self:center}
-  .words p{max-width:57ch;font-size:1.22rem}
+  .letter .links{margin:0;gap:1.25rem;justify-content:center}
+  .words p{font-size:1.22rem}
   #clock{display:none}
   .hud{gap:1.2rem}
 }
 @media(max-width:700px){
-  :root{--sheet:100%}
-  .plate{width:var(--letter);font-size:.9rem;padding-top:.35rem}
+  .plate{font-size:.9rem;padding-top:.35rem}
   .door .tip{font-size:.9rem}
   .actions{font-size:.75rem;gap:1rem}
   .plate i{display:none}
 }
 @media(max-width:600px){
   .mark{font-size:1.28rem}
-  .hud{gap:.95rem}
+  .hud{gap:.95rem;margin-right:-.35rem}
   .hud nav{gap:clamp(.75rem,3.6vw,1.34rem)}
   .hud nav a{font-size:1rem;min-width:24px}
-  #theme{margin-right:-.35rem}
   #theme span{display:none}
   #theme svg{width:19px;height:19px}
-  .letter{grid-template-areas:"hello" "words" "links";grid-template-columns:1fr;row-gap:1rem;padding-block:1.9rem 1.4rem}
-  .letter .links{margin-top:-.25rem;gap:1.12rem}
+  .letter{row-gap:1rem;padding-block:1.9rem 1.4rem}
+  .letter .links{margin-top:-.25rem}
   .letter .links a{font-size:1rem}
   .letter h1{font-size:clamp(2.2rem,10.3vw,3.1rem)}
   .words p{font-size:1.195rem;line-height:1.42}
   .words p+p{margin-top:.6em}
 }
 @media(max-width:375px){
-  :root{--letter:calc(100% - 32px)}
+  :root{--sheet:calc(100% - 32px)}
   .mark{font-size:1.14rem}
   .hud,.hud nav{gap:10px}
   .hud nav a{font-size:.93rem}
@@ -277,7 +266,35 @@ header.top::after{height:6px}
 @media(max-width:319px){
   header.top .bar{flex-wrap:wrap;padding:10px 0 0;gap:0}
   .hud{width:100%;justify-content:space-between}
-  .plate,.actions{flex-wrap:wrap}
+  .plate,.actions{flex-wrap:wrap;justify-content:center}
+  .door .tip{font-size:.78rem;padding:.1rem .28rem}
+}
+
+/* Leave space between the painting controls and the first brushed divider. */
+#log{padding-top:clamp(14px,2vw,30px)}
+section.sec + section.sec::before,footer::before{
+  width:var(--sheet);max-width:none;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+@media(min-width:900px){
+  .wrap h2{font-size:clamp(1.65rem,2.4vw,2.12rem);line-height:1.15}
+  .wrap>p,.wrap .row .rt{font-size:clamp(1.17rem,1.44vw,1.35rem)}
+  .wrap>p{max-width:72ch;line-height:1.52}
+  .wrap .more{margin-left:-3px}
+  .wrap .topics{margin-left:-2px}
+}
+.wrap>p:last-child{margin-bottom:0}
+#hi .sub b{display:block;margin-bottom:.14em}
+@media not all and (min-width:900px){
+  .letter,.wrap{text-align:center}
+  .words,.wrap>p,.laws span{max-width:31rem;margin-inline:auto}
+  .wrap h2{font-size:1.7rem}
+  .words p,.wrap>p,.row,.row .rd,.laws span,.sig-line{text-wrap:balance}
+  .refs{margin-inline:auto;max-width:29rem}
+  .key,.topics{justify-content:center}
+  .key{column-gap:clamp(9px,3.6vw,18px)}
+  .topics{gap:7px 16px;max-width:26rem;margin-inline:auto}
+  .sig{flex-direction:column;gap:.4rem}
+  .sig-line{max-width:32ch}
+  .laws li{flex-direction:column;align-items:center;gap:.22rem}
 }
 </style>
 </head>
@@ -300,7 +317,7 @@ header.top::after{height:6px}
 
 <main>
 
-  <section class="opening" id="hey" aria-labelledby="hello">
+  <section class="opening sec" id="hey" aria-labelledby="hello">
     <div class="letter">
       <h1 id="hello">hey! i’m <em>elijah.</em></h1>
       <div class="words">
@@ -367,11 +384,11 @@ header.top::after{height:6px}
       <h2>the bench</h2>
       <p class="sub">the painting at the top was worked up from these three photographs. it is the actual hardware.</p>
       <div class="refs">
-        <figure><img src="icon-machine.webp" width="389" height="420" loading="lazy" decoding="async"
+        <figure><img src="icon-machine.webp" width="389" height="420" fetchpriority="low" decoding="async"
           alt="the machine: a gtx-1050-era dell laptop, lid open"><figcaption>the machine</figcaption></figure>
-        <figure><img src="icon-rig.webp" width="189" height="420" loading="lazy" decoding="async"
+        <figure><img src="icon-rig.webp" width="189" height="420" fetchpriority="low" decoding="async"
           alt="the rig: the gooseneck phone mount that films every session"><figcaption>the rig</figcaption></figure>
-        <figure><img src="icon-keys.webp" width="189" height="420" loading="lazy" decoding="async"
+        <figure><img src="icon-keys.webp" width="189" height="420" fetchpriority="low" decoding="async"
           alt="the keys: the mechanical keyboard the engine gets typed on"><figcaption>the keys</figcaption></figure>
       </div>
       <div class="rows" id="bench-list">
@@ -405,7 +422,7 @@ header.top::after{height:6px}
       <h2>say hi</h2>
       <p class="sub">i read everything. if you tried to reproduce one of my numbers,
         and especially if you couldn't, i want to hear about it.</p>
-      <p class="sub"><b>olusegunvicky121 [at] gmail [dot] com</b><br>
+      <p class="sub"><b>olusegunvicky121 [at] gmail [dot] com</b>
         lagos, nigeria, utc+1. i also post the timelapses on
         <a href="https://x.com/elijahadeb" target="_blank" rel="noopener">x</a>.</p><!-- FILL: your x profile -->
     </div>
