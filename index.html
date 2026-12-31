@@ -131,10 +131,10 @@ footer .wrap{padding-block:44px 40px}
 </style>
 <link rel="stylesheet" href="site.css">
 <style>
-/* The painting and the single column below it share the same edges. */
+/* Use the same reading column as the original homepage and the log. */
 :root{
-  --sheet:min(90vw,66rem);
-  --sheet:min(90vw,clamp(56rem,106svh + 7rem,78rem));
+  --gutter:20px;
+  --sheet:calc(min(100%,var(--w)) - 2 * var(--gutter));
   --veil:color-mix(in srgb,var(--bg) 58%,transparent);
 }
 body,header.top{background-image:linear-gradient(var(--veil),var(--veil)),url("art/grain.png")}
@@ -144,8 +144,8 @@ header.top .bar{display:flex;align-items:center;justify-content:space-between;ga
 header.top::after{height:6px}
 .mark{white-space:nowrap;font-size:1.54rem;letter-spacing:-.02em}
 .hud,.hud nav,.hud a,.hud button{display:flex;align-items:center}
-.hud{gap:clamp(1.1rem,2.6vw,2.5rem);font-size:.8125rem;color:var(--dim)}
-.hud nav{gap:clamp(1rem,2.3vw,2.1rem)}
+.hud{gap:1.35rem;font-size:.8125rem;color:var(--dim)}
+.hud nav{gap:1.15rem}
 .hud nav a{font:500 1.09rem/1.2 var(--serif);color:var(--ink);letter-spacing:0;text-decoration:none;min-height:44px}
 #clock{font-variant-numeric:tabular-nums;white-space:nowrap}
 #theme{min-height:44px;min-width:34px;margin:0;padding:0;gap:7px;justify-content:center}
@@ -156,11 +156,11 @@ header.top::after{height:6px}
   grid-template-areas:"hello words" "links words";
   padding-block:clamp(2.2rem,5.2svh,4.3rem) clamp(2rem,5svh,4rem);
 }
-.letter h1{grid-area:hello;font-size:clamp(2.6rem,min(4.64vw,6.45svh + .64rem),4.9rem);
+.letter h1{grid-area:hello;font-size:2.45rem;
   font-weight:530;line-height:1.05;letter-spacing:-.033em;margin:0;align-self:end}
 .letter h1 em{font-weight:560}
 .words{grid-area:words;min-width:0;align-self:center}
-.words p{margin:0;color:var(--ink);font-size:clamp(1.24rem,min(1.68vw,2.4svh + .1rem),1.55rem);letter-spacing:-.007em;line-height:1.42}
+.words p{margin:0;color:var(--ink);font-size:1.17rem;letter-spacing:-.007em;line-height:1.42}
 .words p+p{margin-top:.51em}
 .letter .links{grid-area:links;display:flex;gap:1.15rem;align-items:center;align-self:start;margin-top:.8rem}
 .letter .links a{font-size:1.075rem;padding:4px 0;min-width:24px;text-align:center}
@@ -180,7 +180,7 @@ header.top::after{height:6px}
   .inking .words button:not(.inked):not(.marked)::after{opacity:.14}
   .inking .words button.inked::after{animation:brushword .34s ease-out both}
 }
-@media(min-width:961px) and (max-height:815px){
+@media(min-width:900px) and (max-height:815px){
   .letter{padding-block:1.8rem 1.6rem}
 }
 .hero{margin:0}
@@ -214,17 +214,10 @@ header.top::after{height:6px}
 #replay{display:flex;align-items:center;gap:7px}
 #replay::before{content:"";border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
 #replay.playing::before{width:8px;height:8px;background:currentColor;border:none}
-@media(min-width:961px) and (max-height:740px){
+@media(min-width:900px) and (max-height:740px){
   .letter{padding-block:1.38rem 1.28rem}
-  .words p{font-size:1.205rem}
-}
-@media(max-width:960px){
-  .letter{column-gap:3%;grid-template-columns:34fr 63fr}
-  .letter h1{font-size:4.25vw}
-  .words p{font-size:1.21rem}
 }
 @media not all and (min-width:900px){
-  :root{--sheet:min(89vw,43rem)}
   .letter{grid-template-areas:"hello" "words" "links";grid-template-columns:minmax(0,1fr);row-gap:1.15rem;padding:2rem 0 1.95rem}
   .letter h1{font-size:clamp(2.35rem,7vw,3.25rem)}
   .letter .links{margin:0;gap:1.25rem;justify-content:center}
@@ -233,6 +226,9 @@ header.top::after{height:6px}
   .hud{gap:1.2rem}
 }
 @media(max-width:700px){
+  :root{--gutter:18px}
+  /* Only the painting runs edge to edge on phones. */
+  .easel{width:100%}
   .plate{font-size:.9rem;padding-top:.35rem}
   .door .tip{font-size:.9rem}
   .actions{font-size:.75rem;gap:1rem}
@@ -253,7 +249,6 @@ header.top::after{height:6px}
   .words p+p{margin-top:.6em}
 }
 @media(max-width:375px){
-  :root{--sheet:calc(100% - 32px)}
   .mark{font-size:1.14rem}
   .hud,.hud nav{gap:10px}
   .hud nav a{font-size:.93rem}
@@ -275,9 +270,8 @@ header.top::after{height:6px}
 section.sec + section.sec::before,footer::before{
   width:var(--sheet);max-width:none;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 @media(min-width:900px){
-  .wrap h2{font-size:clamp(1.65rem,2.4vw,2.12rem);line-height:1.15}
-  .wrap>p,.wrap .row .rt{font-size:clamp(1.17rem,1.44vw,1.35rem)}
-  .wrap>p{max-width:72ch;line-height:1.52}
+  .wrap h2{font-size:1.7rem;line-height:1.15}
+  .wrap>p{line-height:1.52}
   .wrap .more{margin-left:-3px}
   .wrap .topics{margin-left:-2px}
 }
