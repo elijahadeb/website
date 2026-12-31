@@ -680,14 +680,14 @@ function move(dt){                                          /* returns whether a
    gets a smaller picture, not a slower lamp. if a smaller one is no quicker (a phone saving its
    battery draws thirty frames a second whatever you do) it gets it back */
 function pacer(slow){
-  var o={q:1},pace=[],before=0,after=0,tries=0;
-  o.tell=function(ms,t){                                    /* one frame took so long. now and then this is enough to go on, and it says how long they take */
-    if(ms>250||t<after||pace.push(ms)<24)return 0;
-    var mid=pace.sort(function(a,b){return a-b})[12];pace=[];
+  var o={q:1},pace=[],took=0,before=0,after=0,tries=0;
+  o.tell=function(ms,t){                                    /* one frame took so long. 24 of them are enough to go on, or two seconds of them */
+    if(t<after)return;
+    took+=ms;if(pace.push(ms)<(took<2000?24:8))return;
+    var mid=pace.sort(function(a,b){return a-b})[pace.length>>1];pace=[];took=0;
     if(before&&mid>before*.88){o.q/=.7;before=0;tries++;after=t+8000}
     else if(mid>slow&&o.q>.5&&tries<2){before=mid;o.q*=.7}
     else before=0;
-    return mid;
   };
   return o;
 }

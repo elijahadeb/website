@@ -1071,7 +1071,7 @@ function* fallOff(d){
 }
 
 /* ------------------------------------------------------------------ on with the show */
-var state="off",cue=null,later=0,worn=false,stillness=!!opt.still,mark="";
+var state="off",cue=null,later=0,usual=16,stride=.05,stillness=!!opt.still,mark="";
 function moving(){
   if(script||sides.length||cord||loosely||slipT>.002)return true;
   if(bench&&(bench.bits.length||bench.bricks))return true;
@@ -1097,7 +1097,7 @@ function tick(t){
   if(state==="off")return;
   if(!resting)tired(dt*1000,t);
   if(state!=="show"&&resting&&!script)handOut();
-  dt=Math.min(.05,dt);var n=Math.max(1,Math.ceil(dt*60-.2));
+  dt=Math.min(stride,dt);var n=Math.max(1,Math.ceil(dt*60-.2));
   while(n>0){step(dt/Math.max(1,Math.ceil(dt*60-.2)));n--}
   draw();
   if(state==="show"&&!script)over_();
@@ -1105,11 +1105,9 @@ function tick(t){
   else{last=0;clearTimeout(later);later=setTimeout(function(){if(resting&&!script&&seen&&!document.hidden)script=fidget();kick()},rnd(3500,8000))}
 }
 function kick(){if(!raf&&state!=="off"&&!stillness){clearTimeout(later);raf=requestAnimationFrame(tick)}}
-/* if this is more than the machine can do, draw it smaller, and then not at all until it is sitting still */
-function tired(ms,t){
-  if(able.tell(ms,t)<75||state!=="show")return;
-  if(worn)api.finish();worn=true;
-}
+/* if this is more than the machine can do, it is drawn smaller and takes bigger strides, so that the story
+   takes no longer than it does anywhere else. it is never cut short. however slow, it gets to the top */
+function tired(ms,t){able.tell(ms,t);usual+=(Math.min(250,ms)-usual)*.12;stride=clamp(usual*.0013,.05,.25)}
 function begin(){
   state="show";resting=false;fell=0;time=0;
   if(bench){bench.bricks=null;bench.steps=null;bench.bits=[]}
