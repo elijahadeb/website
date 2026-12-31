@@ -14,17 +14,20 @@
    moment has come. with reduced motion it just shows the finished picture.
 
    usage: DSEasel(canvas, {art:"art/", name:"bench", meta:window.DSART}) -> {show(mode, play, fast), replay(), view()}
+   Optional wide keeps the whole bench on narrow screens. onorder gets the decoded
+   stroke map and size before replay. onprogress gets the fraction and, during
+   painting, the current finish level (0..255).
    mode is "night" or "day"; name is which painting ("bench" on the front page, "garden"
    on the garden page). written from scratch. */
 (function(){
 "use strict";
 window.DSEasel=function(cv,opt){
 var art=opt.art||"art/",meta=opt.meta||{},doc=document;
-var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var reduced=matchMedia("(prefers-reduced-motion: reduce)");
 var narrow=matchMedia("(max-width: 700px)");
 var ctx=cv.getContext("2d"),cur=null,raf=0,token=0,job=null,imgs={};
 
-function view(){return narrow.matches?"tall":"wide"}
+function view(){return narrow.matches&&!opt.wide?"tall":"wide"}
 function key(mode){return mode+"-"+view()}
 function base(mode){return art+(opt.name||"bench")+"-"+key(mode)}
 function load(src){
@@ -56,6 +59,7 @@ function schedule(data,ch,n){
 }
 function prepare(F,B,P,O){
   var n=cv.width*cv.height,out=pixels(P,true),f=pixels(F,true),b=pixels(B,true),o=pixels(O,false).data;
+  if(opt.onorder)opt.onorder(o,cv.width,cv.height);
   var s1=schedule(o,0,n),s2=schedule(o,1,n);
   return {n:n,out:out,o32:new Uint32Array(out.data.buffer),f32:new Uint32Array(f.data.buffer),
     b32:new Uint32Array(b.data.buffer),o:o,s1:s1,s2:s2,p1:s1.start[1],p2:s2.start[1],F:F};
@@ -78,9 +82,10 @@ function play(j,dur){
   (function frame(now){
     if(me!==token)return;
     var t=now-t0,a=Math.min(1,Math.max(0,t)/dur[0]),b=Math.max(0,Math.min(1,(t-dur[0])/dur[1]));
-    advance(j,ease(a),ease(b));
+    var detail=ease(b);
+    advance(j,ease(a),detail);
     ctx.putImageData(j.out,0,0);
-    if(opt.onprogress)opt.onprogress(Math.min(.999,(a*dur[0]+b*dur[1])/(dur[0]+dur[1])));
+    if(opt.onprogress)opt.onprogress(Math.min(.999,(a*dur[0]+b*dur[1])/(dur[0]+dur[1])),Math.floor(detail*255));
     if(b<1)raf=requestAnimationFrame(frame);else{raf=0;job=null;finish(j)}
   })(t0);
 }
@@ -93,7 +98,7 @@ function show(mode,animate,fast){
   if(!m)return;
   cur=mode;cancelAnimationFrame(raf);raf=0;job=null;size(m);
   var b=base(mode);
-  if(!animate||reduced){still(mode,me);return}
+  if(!animate||reduced.matches){still(mode,me);return}
   /* the pencil first, so there is something on the easel straight away */
   load(b+"-under.webp").then(function(im){if(me===token&&!job)ctx.drawImage(im,0,0,cv.width,cv.height)}).catch(function(){});
   Promise.all([load(b+".webp"),load(b+"-block.webp"),load(b+"-under.webp"),load(b+"-order.png")]).then(function(r){
