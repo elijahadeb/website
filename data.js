@@ -15,7 +15,7 @@
              links: [a, b] pairs. an edge is a claim */
 window.DS={
 "start":"08.31.26",
-"pauses":[["09.21.26","11.02.26"],["11.05.26","11.05.26"],["11.08.26","12.20.26"]],
+"pauses":[["09.21.26","11.02.26"],["11.05.26","11.05.26"],["11.08.26","12.29.26"]],
 "days":[
 {"d":1,"date":"08.31.26","msg":"gate minus 1: mmap loader + scalar dot product, 2.5002e+07","x":"https://x.com/elijahadeb/status/2094508977266532669?s=20"},
 {"d":2,"date":"09.01.26","msg":"no number today. spent it on the mechanics —> simd, avx2, intel's intrinsics guide. worked out which handful of intrinsics a dot product actually needs. the guide lists thousands and explains none of them.","x":"https://x.com/elijahadeb/status/2094833631868977620?s=20"},
@@ -42,7 +42,7 @@ window.DS={
 {"d":23,"date":"11.04.26","msg":"learned to read a model file byte by byte with od, a unix tool from the 1970s (-A d -t x1 -N 24 -w8). refreshed on where i left off: finishing the loader, and reading the code i already have"},
 {"d":24,"date":"11.06.26","msg":"references set. llama.cpp pinned at 6c01da627, release, cpu-only, -march=native. llama 3.2 1b / 3.2 3b / 3.1 8b q4_k_m downloaded, sizes byte-exact. 1b weights start at byte 7,831,552 = 244,736 × 32, matches gguf_dump.py"},
 {"d":25,"date":"11.07.26","msg":"transparency matters when you're building your own engine from scratch, so i needed a baseline from a real industry-scale player first. llama-bench baselines, llama.cpp pinned at commit 6c01da627, on 2 open-weight models, 1b and 8b, both q4_k_m. llama-bench's default runs measure how fast the model writes 128 new tokens (tg128) and how fast it ingests a prompt (pp512), mean of 5 runs (-r 5). 1b: 29.73 tok/s tg128, 107.90 tok/s pp512. 8b: 5.24 tok/s tg128, 17.08 tok/s pp512. all on my mediocre hardware. didn't remember to write predictions before the run, so there's nothing to grade","x":"https://x.com/elijahadeb/status/2129373827725509063?s=20"},
-{"d":26,"date":"12.21.26","msg":"made a thorough dissection of the gguf file structure in the ggml repo. understanding things from first principles","x":"https://x.com/elijahadeb/status/2135064063281680824?s=20"}
+{"d":26,"date":"12.30.26","msg":"made a thorough dissection of the gguf file structure in the ggml repo. understanding things from first principles","x":"https://x.com/elijahadeb/status/2135064063281680824?s=20"}
 ],
 "gates":[
 {"title":"gate −1: three dot products and a number","page":"gate-minus-1.html","cmd":"$ make gate-minus-1 && ./gate-minus-1 a.f32 b.f32","status":"next","date":null}
