@@ -1,4 +1,4 @@
-"""engine.py — a small oil-paint simulator. no image model, nothing traced.
+"""engine.py: a small oil-paint simulator. no image model, nothing traced.
 
 a painting here is a list of brush strokes. each stroke is a path, a width and a
 colour, and the brush that makes it is a row of bristles: every bristle carries

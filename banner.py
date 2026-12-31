@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""banner.py — the share card (og.png) and the home-screen icon (touch-icon.png).
+"""banner.py: the share card (og.png) and the home-screen icon (touch-icon.png).
 
 both are cut from the night painting in art/, so repaint first if the picture
 changed:  python3 _tools/paint/bench.py && python3 banner.py

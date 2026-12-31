@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  dead-silicon — personal site / evidence layer
+  dead-silicon: personal site / evidence layer
   written from scratch. 0 frameworks, 0 trackers.
 
   the front page is a painting of the bench the engine gets written on. it is not a
@@ -9,19 +9,25 @@
   _tools/paint/live.py saves where in the room each one stands, and room.js lights them
   while you watch: by the lamp, which can be carried, and by the sun at the hour it is
   in lagos. where a browser can't, easel.js shows two pictures painted beforehand.
+
+  the one thing on the desk that isn't paint is reboot. it is made of dead parts, it
+  wants the light, and it is not very good at getting there. reboot.js is what it is
+  made of, climb.js is what it does: nothing is recorded, every fall is worked out while
+  you watch, and the stairs it gets up in the end are the days in data.js.
+
   `_tools/ds paint` repaints it all (the wall planner in the picture crosses off one
   box per logged day, so repaint when the log moves).
 
   EDIT ME (search for these):
-    1. FILL markers   — github / x / resume links, email, bench "full list"
-    2. data.js        — the days, pauses, gates, writings and garden notes. every page
+    1. FILL markers     github / x / resume links, email, bench "full list"
+    2. data.js          the days, pauses, gates, writings and garden notes. every page
                         reads it; _tools/ds edits it for you (run `_tools/ds help`)
-    3. site.css       — the look every page shares: colours, type, the brushed rules
-    4. art/           — the paintings and the painted marks. made by _tools/paint/,
+    3. site.css         the look every page shares: colours, type, the brushed rules
+    4. art/             the paintings and the painted marks. made by _tools/paint/,
                         never edited by hand
-    5. fonts/         — alegreya (reading) and jetbrains mono (machine output), each
+    5. fonts/           alegreya (reading) and jetbrains mono (machine output), each
                         with its OFL license
-    6. theme          — the page opens by day or by night according to the clock in
+    6. theme            the page opens by day or by night according to the clock in
                         lagos. the switch, or the day under the painting, overrides
                         it for the visit. the bulb turns the lamp on and off.
 -->
@@ -31,11 +37,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>elijah | dead-silicon</title>
-<meta name="description" content="A from-scratch LLM inference engine, and the reasoning-per-watt numbers for hardware people already own.">
+<meta name="description" content="A from-scratch llm inference engine, and the reasoning-per-watt numbers for hardware people already own.">
 <meta property="og:title" content="elijah | dead-silicon">
 <meta property="og:description" content="From-scratch inference. Reasoning per watt. Hardware people already own.">
 <meta name="twitter:card" content="summary_large_image">
-<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE — x, whatsapp and slack
+<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE: x, whatsapp and slack
      fetch from their own servers, so a relative path unfurls as a blank box.
      og.png is made by banner.py from the night painting. -->
 <meta property="og:type" content="website">
@@ -199,6 +205,13 @@ main{overflow-x:hidden;overflow-x:clip}
 #painting,.easel img.still{display:block;width:100%;height:auto;aspect-ratio:2/1}
 #lamp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #lamp[hidden],.hours[hidden],.bed[hidden]{display:none}
+/* reboot has a canvas of its own, no bigger than it is, so it can fall out of the picture */
+#reboot{position:absolute;left:0;top:0;width:256px;height:256px;transform-origin:0 0;pointer-events:none}
+/* how it is going, on a slip of paper in the corner */
+.tale{position:absolute;right:2.4%;bottom:6%;z-index:1;pointer-events:none;white-space:nowrap;background:var(--paper);color:#1c2422;
+  font:600 1.14rem/1.25 var(--serif);font-variant-numeric:lining-nums tabular-nums;padding:.2rem .62rem;transform:rotate(-1.4deg);
+  box-shadow:0 1px 0 #10142a35,0 5px 11px -4px #10142a90;opacity:0;transition:opacity .35s}
+.tale.on{opacity:1}
 /* the lamp's light doesn't stop at the edge of the picture */
 .spill{position:absolute;z-index:-1;left:0;top:0;width:1700px;height:1700px;margin:-850px 0 0 -850px;pointer-events:none;opacity:0;will-change:transform,opacity;
   background:radial-gradient(closest-side,rgb(255 184 92/.15),rgb(255 176 84/.09) 32%,rgb(255 170 80/.034) 62%,transparent)}
@@ -239,6 +252,9 @@ main{overflow-x:hidden;overflow-x:clip}
 .door:is(:focus-visible,:hover){z-index:1}
 .door:is(:focus-visible,:hover) .tip,.labels .tip{opacity:1}
 .door:is(:focus-visible,:hover) .tip{background:#ffc45a}
+/* its name goes over its head */
+.door[data-spot=reboot]{align-items:flex-start}
+.door[data-spot=reboot] .tip{margin-top:-1.7rem}
 .plate,.actions{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .plate{padding-top:.35rem;color:var(--mute);font:1rem/1.45 var(--serif)}
 .plate i{font-weight:600;color:var(--ink);margin-right:.36em}
@@ -273,6 +289,7 @@ main{overflow-x:hidden;overflow-x:clip}
   .door .tip{font-size:.9rem}
   .actions{font-size:.75rem;gap:1rem}
   .plate i{display:none}
+  .tale{font-size:1rem;padding:.14rem .5rem}
 }
 @media(max-width:600px){
   .mark{font-size:1.28rem}
@@ -367,7 +384,7 @@ section.sec + section.sec::before,footer::before{
     <div class="letter">
       <h1 id="hello">hey! i’m <em>elijah.</em></h1>
       <div class="words">
-        <p>i’m a systems engineer in lagos, building an LLM inference engine from scratch in C++ for hardware people already own.</p>
+        <p>i’m a systems engineer in lagos, building an llm inference engine from scratch in c++ for hardware people already own.</p>
         <p>see that <button type="button" data-find="meter" disabled>meter on the wall</button>? i’m using it to find out how much reasoning a joule buys on a <button type="button" data-find="pi" disabled>raspberry pi 5</button> and my <button type="button" data-find="laptop" disabled>old dell</button>.</p>
       </div>
       <div class="links">
@@ -381,9 +398,11 @@ section.sec + section.sec::before,footer::before{
       <div class="easel" id="easel">
         <span class="spill" aria-hidden="true"></span>
         <canvas id="painting" role="img" aria-label="my desk in lagos, painted in code. the old dell sits in the middle. the raspberry pi is on its left, beside the plant. the power meter is on the wall above the laptop, to the right of the bulb."></canvas>
+        <canvas id="reboot" aria-hidden="true"></canvas>
         <canvas id="lamp" aria-hidden="true" hidden></canvas>
         <noscript><picture><source media="(max-width:560px)" srcset="art/bench-night-tall.webp" width="1000" height="1200"><img class="still" src="art/bench-night-wide.webp" width="2000" height="1000" alt="the old dell, raspberry pi and power meter on my desk in lagos"></picture><style>#painting{display:none}</style></noscript>
         <div id="doors"></div>
+        <span class="tale" id="tale" aria-hidden="true"></span>
         <svg class="pencil" id="pencil" aria-hidden="true"></svg>
       </div>
       <!-- the day: a dab of paint for every half hour, in the light the room has then -->
@@ -453,7 +472,6 @@ section.sec + section.sec::before,footer::before{
         <div class="row wip"><span class="rt">dead-silicon</span><span class="rd">from-scratch llm inference engine, c++/avx2</span></div>
         <div class="row wip"><span class="rt">watts-per-token</span><span class="rd">open dataset, 48+ cells, doi pending</span></div>
         <div class="row wip"><span class="rt">stylize</span><span class="rd">the grader behind the daily timelapses</span></div>
-        <div class="row wip"><span class="rt">voronoi-identity</span><span class="rd">the stipple studio that draws the orb below</span></div>
       </div>
       <a class="more" href="https://github.com/elijahadeb">full list on github</a><!-- FILL: your github profile -->
     </div>
@@ -508,12 +526,14 @@ section.sec + section.sec::before,footer::before{
   </div>
 </footer>
 
-<script src="data.js?v=c1c402d8"></script>
+<script src="data.js?v=ec571faa"></script>
 <script src="art/bench.js?v=12f7fb51"></script>
 <script src="art/live.js?v=aa179e37"></script>
 <script src="art/garden.js?v=83806a95"></script>
-<script src="room.js?v=6223e7a3"></script>
-<script src="easel.js?v=efe693b3"></script>
+<script src="room.js?v=3be9db12"></script>
+<script src="reboot.js?v=41ab2937" defer></script>
+<script src="climb.js?v=22084746" defer></script>
+<script src="easel.js?v=a7591a5f"></script>
 <script>
 (function(){
 "use strict";
@@ -530,7 +550,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 var DS=window.DS||{start:"08.31.26",pauses:[],days:[],gates:[],writings:[],garden:{notes:[],links:[]}};
 var ART=window.DSART||{};
 
-/* lagos clock — honest wherever it is viewed */
+/* lagos clock, honest wherever it is viewed */
 var clock=q("#clock");
 var fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit",hour12:false});
 function tickClock(){var p=fmt.format(new Date()).split(":");
@@ -560,9 +580,12 @@ function playback(on){
   opening.classList.toggle("inking",on);
   cues=[];
   finds.forEach(function(el){el.classList.remove("inked")});
-  replay.textContent=on?"finish":"replay";
-  replay.setAttribute("aria-label",on?"finish the painting now":"replay the brush strokes");
-  replay.classList.toggle("playing",on);
+  button();
+}
+function button(){
+  replay.textContent=playing||acting?"finish":"replay";
+  replay.setAttribute("aria-label",playing?"finish the painting now":acting?"skip to the end of the climb":"replay the brush strokes, and the climb");
+  replay.classList.toggle("playing",playing||acting);
 }
 /* a name is underlined when the replay has painted the thing it names */
 function inkUpTo(at){while(cues.length&&cues[0].at<=at)cues.shift().el.classList.add("inked")}
@@ -576,7 +599,16 @@ function light(){
   if(!window.DSRoom||!window.DSROOM||net.saveData||/2g/.test(net.effectiveType||""))return null;
   return DSRoom(q("#painting"),q("#lamp"),{art:"art/",meta:DSROOM,still:motion.matches,any:!!window.DSANY,
     onstroke:inkUpTo,
-    ondone:function(){playback(false);tour()},
+    ondone:function(light){
+      playback(false);company(true);
+      /* a breath in the dark before the lamp comes on, and a longer one if the graphics card hasn't got to know reboot yet */
+      var since=performance.now();
+      (function on(){
+        if(reboot&&!reboot.ready()&&performance.now()-since<2500){setTimeout(on,50);return}
+        dry=performance.now()+850;light();tour();
+      })();
+      return false;
+    },
     onlamp:function(u,v,r,on){
       var at=(u*wide).toFixed(1)+"px,"+(v*tall).toFixed(1)+"px";
       if(at!==bulbAt){
@@ -584,8 +616,10 @@ function light(){
         if(bulb){bulb.style.left=u*100+"%";bulb.style.top=v*100+"%"}
       }
       on=on.toFixed(2);if(on!==spill.style.opacity)spill.style.opacity=on;
+      if(reboot)reboot.relit();
     },
     onfail:function(){                               /* the graphics card gave up: hang the painted pictures instead */
+      if(reboot){reboot.hide();reboot=null}
       room=null;hoursEl.hidden=true;q("#lamp").hidden=true;spill.style.opacity=0;
       var c=q("#painting"),n=c.cloneNode(false);n.removeAttribute("width");n.removeAttribute("height");c.replaceWith(n);
       hang();paint(false);doors();trace("",false);
@@ -616,7 +650,7 @@ function paint(play,fast){
   if(room){
     playback(play&&!motion.matches);
     lastView=wanted();m=DSROOM[lastView];
-    if(playing)cue(function(id){return m.done[id]});
+    if(playing){cue(function(id){return m.done[id]});if(reboot)reboot.hide()}
     if(room.view()===lastView){if(playing)room.play();else room.finish()}
     else room.show(lastView,playing);
   }else{
@@ -631,7 +665,93 @@ function paint(play,fast){
   if(m)q("#pstrokes").textContent=m.strokes.toLocaleString("en-US");
   replay.hidden=motion.matches||!(room||easel);
 }
-replay.addEventListener("click",function(){endTour();paint(!playing,false)});
+replay.addEventListener("click",function(){
+  endTour();
+  if(acting){reboot.finish();return}
+  var was=playing;paint(!was,false);if(was)company(true);
+});
+
+/* --- reboot. climb.js knows how it falls and how it gets up. what it needs from the page is
+   the lamp, the hours, somewhere to land under the picture, and somebody to say how it is
+   going. it starts once the paint is dry and there is somebody to see it --- */
+var reboot=null, body=null, tale=q("#tale"), taleOff=0, handle=null, handled="";
+var acting=false, borrowed=false, spun=false, coming=0, dry=0;      /* on stage, has the lamp, has the hours */
+function company(tell){
+  clearTimeout(coming);
+  if(!room)return;
+  if(!window.DSClimb||!room.boxes()){if(doc.readyState!=="complete"||window.DSClimb)coming=setTimeout(company,150,tell);return}
+  if(!reboot)reboot=DSClimb(room,{canvas:q("#reboot"),body:body,easel:easelEl,still:motion.matches,
+    day:dayNow(),days:DS.days.slice().sort(function(a,b){return a.d-b.d}),
+    say:function(t){tale.textContent=t;tale.classList.add("on");clearTimeout(taleOff);if(!acting)taleOff=setTimeout(hushed,6500)},
+    onshow:function(on,told){
+      acting=on;button();clearTimeout(taleOff);
+      if(on)return;
+      if(told)taleOff=setTimeout(hushed,7000);else hushed();
+      try{sessionStorage.setItem("ds-reboot","1")}catch(e){}
+    },
+    touring:function(){return !!touring},
+    borrow:function(on){
+      borrowed=on;
+      if(on){
+        press=null;easelEl.classList.remove("carrying");clearTimeout(dropping);
+        if(pinned)clearDesk();
+        visiting=true;room.lampOn(true);
+      }else{visiting=false;room.lampOn(lamplight());if(looking||pinned)carry(looking||pinned)}
+    },
+    /* so many minutes from now, as the days go by. with nothing, back to the hour it was */
+    hour:function(m){
+      if(m===null||hoursEl.matches(".taken")){if(spun){spun=false;atEl.textContent="";setHour(minute,held)}return}
+      var at=(minute+m)%1440,s=room.hour(today,at),t=at/14.4;
+      spun=true;room.lampOn(s.el<1);
+      hand.style.left=t+"%";atEl.style.left="clamp(2.6ch,"+t+"%,100% - 2.6ch)";atEl.textContent=hhmm(at);
+    },
+    /* the top of the dabs under the picture, in pictures. nothing, if they are off the screen */
+    ledge:function(){
+      var d=q("#dabs i"),r=d&&d.getBoundingClientRect(),e=easelEl.getBoundingClientRect();
+      return !r||hoursEl.hidden||r.top+12>innerHeight?0:(r.top+1.5-e.top)/e.height;
+    },
+    onland:function(u,k){                            /* the dabs feel it */
+      var f=hoursEl.getBoundingClientRect(),e=easelEl.getBoundingClientRect(),x=e.left+u*e.width;
+      Array.from(q("#dabs").children).forEach(function(d){
+        var r=d.getBoundingClientRect(),off=(r.left+r.width/2-x)/f.width*48,h=Math.min(1,k)*Math.exp(-off*off/5);
+        if(!r.width||h<.06||!d.animate)return;
+        d.animate([{transform:"none"},{transform:"translateY("+9*h+"px) rotate("+off*5*h+"deg)",offset:.18},{transform:"translateY("+-5*h+"px)",offset:.46},{transform:"translateY("+2*h+"px)",offset:.72},{transform:"none"}],
+          {duration:520+Math.abs(off)*40,easing:"ease-out"});
+      });
+    },
+    onplace:function(x,y,w,h,there){
+      if(acting||x===null){if(handle)handle.hidden=true;return}
+      if(!handle){
+        handle=doc.createElement("button");handle.type="button";handle.className="door";handle.dataset.spot="reboot";
+        handle.setAttribute("aria-label","reboot, a small figure made of dead parts, on the laptop. push it off");
+        var tip=doc.createElement("span");tip.className="tip";tip.setAttribute("aria-hidden","true");tip.textContent="reboot";
+        handle.appendChild(tip);box.appendChild(handle);
+        handle.addEventListener("click",function(e){var r=handle.getBoundingClientRect();reboot.knock(e.detail?(e.clientX-r.left)/r.width*2-1:0)});
+      }
+      handle.hidden=false;
+      var at=[x+w/2,y+h/2,w,h].map(Math.round).join();
+      if(at===handled)return;handled=at;
+      handle.style.cssText="left:"+(x+w/2)/wide*100+"%;top:"+(y+h/2)/tall*100+"%;width:"+w/wide*100+"%;height:"+h/tall*100+"%";
+    }});
+  if(!reboot)return;
+  dry=performance.now()+(tell?850:0);
+  if(tell)reboot.play(curtain);else reboot.rest();
+}
+function hushed(){tale.classList.remove("on")}
+/* what it is made of takes a graphics card a moment to learn, the first time. so that starts while the
+   pictures are still on their way and nothing is moving, and if it isn't done by the first stroke,
+   the rest waits for the dark after the last one */
+function embody(){
+  if(!room||!window.DSReboot)return;
+  body=body||DSReboot.figure(q("#reboot"));
+  if(body&&!body.lost&&!(playing&&room.boxes())&&!body.ready())setTimeout(embody,50);
+}
+if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",embody);else embody();
+/* is the desk on the screen? */
+function curtain(){
+  var r=easelEl.getBoundingClientRect();
+  return !playing&&!press&&performance.now()>dry&&r.top+r.height*.88<innerHeight&&r.top+r.height*.42>0;
+}
 
 /* --- the hour. one dab of paint for every half hour, mixed to the light the room has
    then. the painting keeps lagos time until someone takes hold of the day --- */
@@ -697,7 +817,7 @@ function openDay(){
   lagosNow();day();
   var n=lagosNow(),same=isDay(n)===(mode()==="day");
   setHour(same?n:mode()==="day"?930:1260,!same);
-  setInterval(function(){if(room&&!held&&!hoursEl.matches(".taken"))setHour(lagosNow(),false)},20000);
+  setInterval(function(){if(room&&!held&&!spun&&!hoursEl.matches(".taken"))setHour(lagosNow(),false)},20000);
 }
 function hourAt(e){
   var r=hoursEl.getBoundingClientRect(),m=(e.clientX-r.left)/r.width*1440;
@@ -724,13 +844,14 @@ nowBtn.addEventListener("click",function(){glide(lagosNow(),false);hourIn.focus(
 /* --- the lamp --- */
 var LEAN={meter:[-.13,.13,.13],pi:[.05,.21,.06],laptop:[.20,.20,.24]};      /* metres off the thing it goes to look at */
 function carry(id){
-  if(!room)return;
+  if(!room||borrowed)return;
   var s=id&&scene().spots[id],p=s&&room.at(s[0]+s[2]/2,s[1]+s[3]/2);
   visiting=!!p;
   room.lampOn(lamplight());
   if(p)room.carry(p.map(function(v,i){return v+LEAN[id][i]}));else room.drop();
 }
 function pull(){                                     /* a tug on the cord */
+  if(borrowed)return;
   lampWish=!room.isOn();visiting=false;room.lampOn(lampWish);room.nudge();lampLabel();
 }
 function lampLabel(){
@@ -747,23 +868,27 @@ function follow(e,lift){
   else room.hold(p[0],p[1],lift);
 }
 easelEl.addEventListener("pointerdown",function(e){
-  if(!room||playing||e.button)return;
+  if(!room||playing||borrowed||e.button)return;
   press={x:e.clientX,y:e.clientY,id:e.pointerId,on:false};swallowed=false;
 });
 easelEl.addEventListener("pointermove",function(e){
-  if(!room||playing)return;
+  if(!room||playing||borrowed)return;
   if(press&&!press.on&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7){
     if(pinned)clearDesk();
     press.on=swallowed=true;visiting=true;room.lampOn(true);easelEl.classList.add("carrying");
     try{easelEl.setPointerCapture(press.id)}catch(x){}
   }
   if(press&&press.on)follow(e,e.pointerType==="mouse"?.05:.17);
-  else if(e.pointerType==="mouse"&&!pinned&&room.isOn())follow(e);
+  else if(e.pointerType==="mouse"&&!pinned){
+    if(room.isOn())follow(e);
+    else if(reboot){var p=under(e);reboot.look(p[0],p[1])}
+  }
 });
 function letGo(wait){
+  if(borrowed)return;
   if(press&&press.on)visiting=false;
   press=null;easelEl.classList.remove("carrying");clearTimeout(dropping);
-  dropping=setTimeout(function(){if(room&&!pinned&&!looking){visiting=false;room.lampOn(lamplight());room.drop()}},wait);
+  dropping=setTimeout(function(){if(room&&!pinned&&!looking&&!borrowed){visiting=false;room.lampOn(lamplight());room.drop()}},wait);
 }
 easelEl.addEventListener("pointerup",function(e){if(press&&room)letGo(e.pointerType==="mouse"?60:1500)});
 easelEl.addEventListener("pointercancel",function(){if(press&&room)letGo(400)});
@@ -834,7 +959,7 @@ function ready(){
     var id=el.dataset.find;
     el.disabled=false;
     el.setAttribute("aria-controls","easel");
-    el.setAttribute("aria-label",el.textContent+" — locate "+locations[id]+" in the painting");
+    el.setAttribute("aria-label",el.textContent+", find it "+locations[id]+" in the painting");
     el.setAttribute("aria-pressed","false");
     el.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")see(id)});
     el.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&looking===id)see("")});
@@ -846,7 +971,7 @@ function ready(){
       labels(false);pinned=pinned===id?"":id;looking="";
       trace(pinned,active!==pinned);
       /* A tap asks to see the object now, even during the underdrawing. */
-      if(pinned&&playing)paint(false);
+      if(pinned&&playing){paint(false);company(true)}
       carry(pinned);
       if(!pinned)return;
       var area=easelEl.getBoundingClientRect(),s=scene().spots[id];
@@ -993,20 +1118,22 @@ var painted=false;try{painted=sessionStorage.getItem("ds-painted")==="1"}catch(e
 room=light();
 if(room){q("#lamp").hidden=false;openDay()}else hang();
 if(room||easel){ready();try{sessionStorage.setItem("ds-painted","1")}catch(e){}}
-paint(!painted,false);doors();themeLabel();themeBtn.hidden=false;plant();
+paint(!painted,false);
+if(room&&!playing){var known=false;try{known=sessionStorage.getItem("ds-reboot")==="1"}catch(e){}company(!known)}
+doors();themeLabel();themeBtn.hidden=false;plant();
 themeBtn.addEventListener("click",toggle);
-motion.addEventListener("change",function(){if(room)room.still(motion.matches);paint(false)});
+motion.addEventListener("change",function(){if(room)room.still(motion.matches);if(reboot)reboot.still(motion.matches);paint(false)});
 var roomTimer;
 window.addEventListener("resize",function(){
   clearTimeout(roomTimer);roomTimer=setTimeout(function(){
-    if(room){if(wanted()!==lastView)paint(false);else room.resize()}
+    if(room){if(wanted()!==lastView)paint(false);else room.resize();if(reboot)reboot.resize()}
     else if(easel&&easel.view()!==lastView)paint(false);
     doors();trace(looking||pinned,false);plant();
   },225);
 });
 doc.fonts.ready.then(function(){fitTips();plant()});
 
-/* ignition — year one, counted in working days.
+/* ignition: year one, counted in working days.
    day 001 is 08.31.26, lagos. PAUSES are calendar ranges (lagos dates, both ends
    inclusive) when the clock was stopped: those days are not counted, and the year
    runs that much longer, so "day 022" always means the 22nd day of actual work.
@@ -1022,6 +1149,7 @@ var PZ=PAUSES.map(function(p){return [Math.round((lagosDay(p[0])-START)/DAYMS),
 function workOf(c){var off=0;          /* calendar day index -> working day index, -1 inside a pause */
   for(var i=0;i<PZ.length;i++){if(c>PZ[i][1])off+=PZ[i][1]-PZ[i][0]+1;else if(c>=PZ[i][0])return -1}
   return c-off}
+function dayNow(){var i=workOf(Math.floor((Date.now()-START)/DAYMS));return i<0?DS.days.length:i+1}
 function calOf(w){var c=w;             /* working day index -> calendar day index */
   for(var i=0;i<PZ.length;i++){if(c>=PZ[i][0])c+=PZ[i][1]-PZ[i][0]+1}
   return c}
@@ -1108,10 +1236,10 @@ if(!reduced){var vi=0;setInterval(function(){vi++;
   Array.prototype.forEach.call(doc.querySelectorAll(".verb"),function(el){
     var v=VERBS[el.getAttribute("data-k")];el.textContent=v[vi%v.length]})},2600)}
 
-/* orb — orb_stamp() from stylize.py, the stipple mark. each ring drifts at its own
-   rate, inner ones faster, while the light stays put — dots swell as they pass
+/* orb: orb_stamp() from stylize.py, the stipple mark. each ring drifts at its own
+   rate, inner ones faster, while the light stays put, so dots swell as they pass
    through it. hover the sign-off and it spins up. still under reduced motion. */
-var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbLast=0;
+var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbRaf=0, orbLast=0;
 function drawOrb(){
   if(!orbEl)return;
   if(!orbPts){var rnd=mulberry32(7);orbPts=[{R:0,a:0,j:0,w:0}];
@@ -1129,16 +1257,17 @@ function drawOrb(){
     c.beginPath();c.arc(S/2+dx*k,S/2+dy*k,Math.max(1.1,r*k),0,6.283);c.fill();}
 }
 function orbFrame(now){
+  orbRaf=0;
   if(!orbRun)return;
   var dt=Math.min(0.1,(now-orbLast)/1000);orbLast=now;
   orbW+=(orbGoal-orbW)*Math.min(1,dt*3);orbT+=dt*orbW;drawOrb();
-  requestAnimationFrame(orbFrame);
+  orbRaf=requestAnimationFrame(orbFrame);
 }
 drawOrb();
 if(orbEl&&!reduced){
   var orbVis=false, sig=q(".sig");
   var orbGo=function(){var on=orbVis&&!doc.hidden;
-    if(on&&!orbRun){orbRun=true;orbLast=performance.now();requestAnimationFrame(orbFrame)}
+    if(on&&!orbRun){orbRun=true;orbLast=performance.now();if(!orbRaf)orbRaf=requestAnimationFrame(orbFrame)}     /* a hidden tab keeps the last one waiting */
     else if(!on)orbRun=false};
   new IntersectionObserver(function(en){orbVis=en[0].isIntersecting;orbGo()}).observe(orbEl);
   doc.addEventListener("visibilitychange",orbGo);

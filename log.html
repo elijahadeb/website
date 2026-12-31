@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- dead-silicon — the build log: execution telemetry ONLY.
+<!-- dead-silicon, the build log: execution telemetry ONLY.
      two species and nothing else:
-       GATES  — pass/fail checkpoints. one heavy plate each, shipped with the
+       GATES    pass/fail checkpoints. one heavy plate each, shipped with the
                 command that made them. status: [pass] [fail] [next]
-       HASHES — the daily pulse. one muted line per session, added right after the
+       HASHES   the daily pulse. one muted line per session, added right after the
                 tweet goes out: _tools/ds day "…" --x <link> --push (20s ritual).
      both live in data.js, next to this file; this page only draws them.
-     essays & notes live in writings.html — never here.
+     essays & notes live in writings.html, never here.
      LIVING ARTIFACT: self-hosted <video>, never the x embed script (it is a
      tracker and would kill the footer's 0-trackers line). drop day001.mp4 next
      to this file; the x link is a caption OUT-link. -->
@@ -18,9 +18,9 @@
 <title>the build log · dead-silicon</title>
 <meta name="description" content="Execution telemetry for a 365-day build: gates and hashes.">
 <meta property="og:title" content="the build log · dead-silicon">
-<meta property="og:description" content="Gates and hashes — pass/fail checkpoints and the daily pulse of a 365-day build.">
+<meta property="og:description" content="Gates and hashes: pass/fail checkpoints and the daily pulse of a 365-day build.">
 <meta name="twitter:card" content="summary_large_image">
-<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE — x, whatsapp and slack
+<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE: x, whatsapp and slack
      fetch from their own servers, so a relative path unfurls as a blank box.
      og.png is made by banner.py from the night painting. -->
 <meta property="og:type" content="article">
@@ -68,7 +68,7 @@ h1{margin:0;font-weight:800;letter-spacing:.01em;font-size:clamp(1.3rem,3vw,1.7r
 h2{margin:46px 0 0;font-size:1rem;font-weight:800;letter-spacing:.01em}
 .sub{margin:14px 0 0;color:var(--dim);font-size:.9rem}
 .sub b{color:var(--ink);font-weight:800}
-/* gates — high weight, one plate each */
+/* gates: high weight, one plate each */
 .gate{display:block;border:1px solid var(--line);padding:16px 18px;margin-top:14px;
   text-decoration:none;color:var(--ink)}
 .gate .gt{font-weight:800;font-size:1.02rem}
@@ -82,7 +82,7 @@ h2{margin:46px 0 0;font-size:1rem;font-weight:800;letter-spacing:.01em}
 .gate.wip .gt{color:var(--dim)}
 .gate.wip .ga{opacity:.6}
 .gate.wip:hover .gt{color:var(--dim)}
-/* cycling verbs, typed then deleted — css only, no javascript.
+/* cycling verbs, typed then deleted. css only, no javascript.
    each word is an <i> with overflow:hidden and an animated width. the face is
    monospace, so width in ch is exactly the character count and steps(n) reveals
    one glyph per step.
@@ -90,7 +90,7 @@ h2{margin:46px 0 0;font-size:1rem;font-weight:800;letter-spacing:.01em}
    the caret is the right border: it rides the text edge for free, because it sits
    on the element whose width is animating. the catch is that css INTERPOLATES
    border-color across the gap between keyframes, so a dormant word will fade its
-   caret up at left:0 while another word is mid-type — two cursors on screen. every
+   caret up at left:0 while another word is mid-type: two cursors on screen. every
    colour change below is therefore bracketed by a stop 0.01% earlier, which makes
    it snap. reduced-motion pins word one, fully typed, caret still. */
 .verb{display:inline-block;position:relative;height:1.35em;vertical-align:baseline;
@@ -172,16 +172,16 @@ a.gate:hover .gt{color:var(--ink);background:url("art/swash-gold.png") left cent
   .dk time{margin:0}
   .pz::before,.pz::after{display:none}
 }
-/* living artifact — self-hosted, no third-party script */
+/* living artifact: self-hosted, no third-party script */
 .vid{border:1px solid var(--line);margin:18px 0 0;padding:0}
 .vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
-/* height:auto is load-bearing — the tag carries width/height attributes to reserve
+/* height:auto is load-bearing: the tag carries width/height attributes to reserve
    layout space, and without this the attribute height wins and letterboxes. */
 .vid figcaption{padding:10px 14px;font-size:.72rem;color:var(--mute)}
 .vid figcaption::before{content:"# ";color:var(--faint)}
 .vid figcaption a{color:var(--mute)}
 .vid figcaption a:hover{color:var(--ember)}
-/* hashes — the daily pulse, deliberately muted */
+/* hashes: the daily pulse, deliberately muted */
 .hashes{margin-top:18px;border-bottom:1px dashed var(--line)}
 .hash{border-top:1px dashed var(--line);padding:10px 0;font-size:.85rem;color:var(--mute)}
 .hash .hd{color:var(--faint);font-variant-numeric:tabular-nums;white-space:pre}
@@ -196,7 +196,7 @@ a.gate:hover .gt{color:var(--ink);background:url("art/swash-gold.png") left cent
 .hmore{display:block;width:100%;text-align:left;border-top:1px dashed var(--line);
   padding:12px 0;margin:0;font-size:.85rem;color:var(--dim)}
 .hmore:hover{color:var(--ember)}
-/* footer — one sign-off, same on every page: who, the laws, where to go next. */
+/* footer. one sign-off, same on every page: who, the laws, where to go next. */
 footer{border-top:1px solid var(--line);margin-top:56px}
 footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .sig{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
@@ -215,7 +215,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .fnav a{text-decoration:none;color:var(--dim);padding:6px 0}
 .fnav a:hover{color:var(--ember)}
 .fnav .totop{margin-left:auto}
-/* the colon ticks with the clock — the page is running, not printed */
+/* the colon ticks with the clock: the page is running, not printed */
 .tk{animation:tk 2s steps(1) infinite}
 @keyframes tk{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
@@ -248,7 +248,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 
 <main>
   <h1>the build log</h1>
-  <p class="sub">execution telemetry for year one — two kinds of entries and nothing else.
+  <p class="sub">execution telemetry for year one. two kinds of entries and nothing else.
     <b>gates</b> are pass/fail checkpoints: heavy, one entry each, shipped with the
     command that made them. <b>hashes</b> are the daily pulse: one muted line per
     session, straight from the commit. essays and notes live in
@@ -260,16 +260,16 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 
   <h2 id="hashes-h">hashes</h2>
   <!-- ═══ THE FEATURED FILM ═══════════════════════════════════════════════
-       One film on the site at a time — the newest. Every other day's timelapse
+       One film on the site at a time: the newest. Every other day's timelapse
        lives on X and is reached from that day's hash line. This is invariant 3.
 
        HOSTING. 365 films at ~2.5 MB is ~0.9 GB, and GitHub Pages hard-caps a
        published site at 1 GB. Worse, git keeps every blob forever, so deleting
-       last month's film reclaims nothing — you cross the ceiling around month 13
+       last month's film reclaims nothing: you cross the ceiling around month 13
        and cannot walk it back without rewriting history. So:
 
          films/       for the first ~100 days, in-repo, zero setup
-         R2           after that — Cloudflare R2 is 10 GB free with ZERO egress
+         R2           after that: Cloudflare R2 is 10 GB free with ZERO egress
                       fees, custom domain, no tracker. Move by changing the src
                       base below to https://films.yourdomain.com/dayNNN.mp4 and
                       nothing else on this page changes.
@@ -279,14 +279,14 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 
        BANDWIDTH is a non-issue: poster + preload="none" means a visitor downloads
        ZERO video bytes until they press play. 1000 plays/month is 2.4 GB against
-       a 100 GB limit. Never remove preload="none" — on a Lagos connection an
+       a 100 GB limit. Never remove preload="none": on a Lagos connection an
        autoloading 2.5 MB video is the whole page budget spent before first paint.
 
        MAKING ONE (both lines, every day):
          ffmpeg -i raw.mov -vf scale=1280:-2 -c:v libx264 -crf 28 -preset slow \
                 -an -movflags +faststart films/dayNNN.mp4
          ffmpeg -i films/dayNNN.mp4 -ss 3 -vframes 1 -q:v 4 films/dayNNN.jpg
-       The poster is ~40 kb and always stays in the repo — it is what the visitor
+       The poster is ~40 kb and always stays in the repo: it is what the visitor
        actually sees, so it must never 404.
 
        SWAPPING IT: change the three NNNs and the caption date, put the X status
@@ -326,7 +326,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
   </div>
 </footer>
 
-<script src="data.js?v=c1c402d8"></script>
+<script src="data.js?v=ec571faa"></script>
 <script>
 (function(){
 "use strict";
@@ -430,7 +430,7 @@ q("#gatelist").innerHTML=DS.gates.map(function(g){
   return g.date?'<a class="gate" href="'+esc(g.page)+'">'+inner+'</a>':'<div class="gate wip">'+inner+'</div>'}).join("");
 
 /* deep links: log.html#d012 opens the feed far enough to show day 012 and marks
-   it — every lit box on the home page's strip points here */
+   it: every lit box on the home page's strip points here */
 function jumpTo(){
   var m=/^#d(\d{3})$/.exec(location.hash);if(!m)return;
   var el=doc.getElementById("d"+m[1]);
@@ -465,9 +465,9 @@ var fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",
 function tickClock(){var p=fmt.format(new Date()).split(":");
   clock.innerHTML="lagos "+p[0]+'<span class="tk">:</span>'+p[1]}
 tickClock();setInterval(tickClock,30000);
-/* orb — orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
+/* orb: orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
    is the banner's orb exactly. it turns now: each ring drifts at its own rate,
-   inner ones faster, while the light stays put — dots swell as they pass through
+   inner ones faster, while the light stays put, so dots swell as they pass through
    it. hover the sign-off and it spins up. still under reduced motion. */
 var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbLast=0;
 function drawOrb(){

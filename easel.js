@@ -1,4 +1,4 @@
-/* easel.js — shows the painting, and replays it being painted.
+/* easel.js: shows the painting, and replays it being painted.
 
    the painter (_tools/paint/bench.py) saves four things per picture:
      the finished picture, the picture after the block-in, the pencil underdrawing,

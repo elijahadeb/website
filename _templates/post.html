@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!--
-  TEMPLATE — not published (github pages skips folders that start with "_").
+  TEMPLATE: not published (github pages skips folders that start with "_").
   copy it next to index.html under its real name, then edit.
-  dead-silicon — page template for a gate or a writing. `_tools/ds gate new` and
+  dead-silicon, page template for a gate or a writing. `_tools/ds gate new` and
   `_tools/ds write` copy it and fill in the title, the crumb and the share card.
-  SAMPLE CONTENT throughout: numbers are blanked on purpose — law 1.
+  SAMPLE CONTENT throughout: numbers are blanked on purpose (law 1).
   EDIT: title (2 places), meta line, body, the reproduce block commands.
 -->
 <html lang="en" data-theme="light">
@@ -12,13 +12,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>gate −1 — three dot products and a number · dead-silicon</title>
+<title>gate −1: three dot products and a number · dead-silicon</title>
 <meta name="description" content="Build log entry from the dead-silicon project.">
-<meta property="og:title" content="gate −1 — three dot products and a number · dead-silicon">
-<meta property="og:description" content="A four-hour, by-hand C++ test: mmap two 100M-float files, dot product three ways, print GB/s.">
+<meta property="og:title" content="gate −1: three dot products and a number · dead-silicon">
+<meta property="og:description" content="A four-hour, by-hand c++ test: mmap two 100M-float files, dot product three ways, print GB/s.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- SHARE CARD. when you copy this template, change og:url to the new
-     filename — otherwise every post shares as if it were this page.
+     filename, otherwise every post shares as if it were this page.
      og:url and og:image must stay ABSOLUTE: x, whatsapp and slack fetch from
      their own servers, so a relative path unfurls as a blank box. -->
 <meta property="og:type" content="article">
@@ -82,7 +82,7 @@ canvas.rule{position:absolute;left:0;top:0;width:10px;height:100%}
 .repro h2{margin:0;font-size:.82rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ember)}
 .repro p{font-size:.88rem;margin:12px 0 0}
 .repro pre{margin:14px 0 0}
-/* footer — one sign-off, same on every page: who, the laws, where to go next. */
+/* footer. one sign-off, same on every page: who, the laws, where to go next. */
 footer{border-top:1px solid var(--line);margin-top:56px}
 footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .sig{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
@@ -101,7 +101,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .fnav a{text-decoration:none;color:var(--dim);padding:6px 0}
 .fnav a:hover{color:var(--ember)}
 .fnav .totop{margin-left:auto}
-/* the colon ticks with the clock — the page is running, not printed */
+/* the colon ticks with the clock: the page is running, not printed */
 .tk{animation:tk 2s steps(1) infinite}
 @keyframes tk{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
@@ -133,9 +133,9 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 
 
 <article>
-  <h1>gate −1 — three dot products and a number</h1>
+  <h1>gate −1: three dot products and a number</h1>
   <div class="meta">08.28.26 · <b>pre-ignition</b> · 6 min ·
-    <span title="linked once the timelapse is posted">session —</span><!-- FILL: swap for <a href="X_STATUS_URL" target="_blank" rel="noopener">session</a> --></div>
+    <span title="linked once the timelapse is posted">session ____</span><!-- FILL: swap for <a href="X_STATUS_URL" target="_blank" rel="noopener">session</a> --></div>
 
   <!-- OPTIONAL session film. self-hosted; never the x embed script, it is a tracker.
        Paste this in, uncommented, and copy the .vid rules from log.html:
@@ -151,11 +151,11 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 
   <p>before day one is allowed to exist, the plan demands one artifact: a four-hour,
     by-hand c++ test. <code>mmap</code> two 100m-float files, take their dot product three
-    ways — scalar, avx2, threaded — and print a bandwidth figure in gb/s.
+    ways (scalar, avx2, threaded) and print a bandwidth figure in gb/s.
     not a program. a <b>number</b>.</p>
 
   <p>the point of the exercise is the shape of the curve, not the code. scalar shows
-    the floor. vectorizing buys a multiple. threads buy the rest — and then the line
+    the floor. vectorizing buys a multiple. threads buy the rest, and then the line
     goes flat, because on this machine inference is a negotiation with dram,
     not with the alu.</p>
 
@@ -179,14 +179,14 @@ could not finish              three-week c++ ramp goes in front of q1</code></pr
   <h2>what this gate is not measuring</h2>
 
   <p>two 100m-float32 arrays is 800 mb. this laptop has 16gb of ram. after the first pass both
-    files sit in page cache and never touch the ssd again. that&#39;s deliberate —
+    files sit in page cache and never touch the ssd again. that&#39;s deliberate:
     <b>this measures dram, not storage.</b> the disk ceiling is a different number with a
     different harness, and it&#39;s roughly an order of magnitude lower.</p>
 
   <p>i&#39;m saying it out loud because <code>mmap</code> in the description makes this look like
     a storage test, and it isn&#39;t. the two ceilings are far enough apart that confusing them is
     the fastest way to publish something wrong. what i will do is time the first pass
-    separately — that one <i>does</i> touch the ssd, and it&#39;s a free preview of the number
+    separately. that one <i>does</i> touch the ssd, and it&#39;s a free preview of the number
     that matters more.</p>
 
   <h2>what i expect, written before i run it</h2>
@@ -194,17 +194,17 @@ could not finish              three-week c++ ramp goes in front of q1</code></pr
   <p>if i only report results, nobody can tell whether i understood the machine or fit a story
     to it afterward.</p>
 
-  <p><b>scalar</b> — one multiply-add per pair, no vectorization. the floor. cpu-bound,
+  <p><b>scalar</b>: one multiply-add per pair, no vectorization. the floor. cpu-bound,
     nowhere near the memory ceiling.</p>
 
-  <p><b>avx2</b> — 8 floats per instruction with fma. the big jump lands here. not 8×, because
+  <p><b>avx2</b>: 8 floats per instruction with fma. the big jump lands here. not 8×, because
     past some point the arithmetic stops being the problem and the loads become the problem.</p>
 
-  <p><b>threaded</b> — this is the one i expect to disappoint, and i want that on record. a dot
+  <p><b>threaded</b>: this is the one i expect to disappoint, and i want that on record. a dot
     product reads 8 bytes and does one fma. there is almost no arithmetic per byte moved. so
     threads should saturate dram at two or three cores and then flatten. if threaded is
     dramatically faster than avx2, either my avx2 was bad or i&#39;m measuring cache. that
-    flattening is the point of the whole gate — it&#39;s the first time i see the wall i&#39;m going
+    flattening is the point of the whole gate. it&#39;s the first time i see the wall i&#39;m going
     to spend a year arguing with.</p>
 
   <h2>the trap, which is not performance</h2>
@@ -214,7 +214,7 @@ could not finish              three-week c++ ramp goes in front of q1</code></pr
   <p>100m products of <code>u(0,1)</code> values average about 0.25 each, so the true dot
     product is around 2.5e7. a single float32 accumulator holds about 7 decimal digits. once
     that accumulator passes roughly 4.2e6, the gap between representable neighbours exceeds
-    0.5 — and adding 0.25 to it <b>rounds to nothing at all</b>. the sum stops growing. not
+    0.5, and adding 0.25 to it <b>rounds to nothing at all</b>. the sum stops growing. not
     drifts. stops.</p>
 
 <pre><code>true dot product (float64 ref)        ≈ 2.5e7
@@ -223,7 +223,7 @@ single float32 accumulator saturates  ≈ 4.2e6   →  ~17% of the true value</c
   <p>that isn&#39;t a rounding wobble, it&#39;s an 83% error, and it fails the 1e-3 bar by four
     orders of magnitude. the consequence is the interesting part:
     <b>more parallelism makes it more accurate.</b> eight avx2 lanes each carry an eighth of
-    the sum, so each one peaks near 3.1e6 — still not safe. unroll four deep for 32
+    the sum, so each one peaks near 3.1e6, still not safe. unroll four deep for 32
     accumulators and each holds about 7.8e5, comfortably clear. the vectorized version isn&#39;t
     just faster than naive scalar, it&#39;s <i>more correct</i>, and the scalar baseline needs a
     float64 accumulator to be a fair reference at all.</p>
@@ -233,7 +233,7 @@ single float32 accumulator saturates  ≈ 4.2e6   →  ~17% of the true value</c
     specification, not an implementation detail. mine is <code>u(0,1)</code>, seeded, and the
     generator ships in the repo. <i>disclosure: this trap was pointed out to me before the
     run rather than discovered during it. the timebox still tests intrinsics, threading,
-    mmap and debugging under pressure — but i didn&#39;t find this one myself.</i></p>
+    mmap and debugging under pressure, but i didn&#39;t find this one myself.</i></p>
 
   <h2>the numbers</h2>
 
@@ -257,7 +257,7 @@ time taken    ____ / 4h</code></pre>
 
   <h2>what i got wrong</h2>
 
-  <p>____ <i>(filled in after the run. if nothing surprised me i&#39;ll say that too — but
+  <p>____ <i>(filled in after the run. if nothing surprised me i&#39;ll say that too, but
     something usually does, and this section is the reason anyone reads a log instead of a
     spec sheet.)</i></p>
 
@@ -265,13 +265,13 @@ time taken    ____ / 4h</code></pre>
     <canvas class="rule" aria-hidden="true"></canvas>
     <h2>reproduce this</h2>
     <p>one clone, one make, one run. thirty minutes on any x86-64 linux box with avx2.
-      if your numbers disagree with mine, email me — law 1 says mine don&#39;t exist yet.</p>
+      if your numbers disagree with mine, email me. law 1 says mine don&#39;t exist yet.</p>
 <pre><code>git clone https://github.com/elijahadeb/dead-silicon-bench
 cd dead-silicon-bench &amp;&amp; make gate-minus-1
 ./gate-minus-1 --generate --seed 0
 ./gate-minus-1 a.f32 b.f32</code></pre>
     <p>your bandwidth will differ from mine. the shape should not: scalar low, avx2 high,
-      threaded flat. if your threaded row keeps climbing past three cores, tell me — that
+      threaded flat. if your threaded row keeps climbing past three cores, tell me. that
       means i&#39;m wrong about where the wall is, and i&#39;d like to know.</p>
     <p>machine ____ · gcc ____ · <code>-O2 -march=native -pthread</code> · commit ____</p>
   </div>
@@ -350,9 +350,9 @@ function tickClock(){var p=fmt.format(new Date()).split(":");
   clock.innerHTML="lagos "+p[0]+'<span class="tk">:</span>'+p[1]}
 tickClock();setInterval(tickClock,30000);
 
-/* orb — orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
+/* orb: orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
    is the banner's orb exactly. it turns now: each ring drifts at its own rate,
-   inner ones faster, while the light stays put — dots swell as they pass through
+   inner ones faster, while the light stays put, so dots swell as they pass through
    it. hover the sign-off and it spins up. still under reduced motion. */
 var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbLast=0;
 function drawOrb(){

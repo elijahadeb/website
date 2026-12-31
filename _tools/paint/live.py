@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""live.py — the same bench, painted so its light can be changed afterwards.
+"""live.py: the same bench, painted so its light can be changed afterwards.
 
     python3 _tools/paint/live.py                   paint what room.js needs
     python3 _tools/paint/live.py wide --scale 0.5 --out /tmp/x    try one view, small

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""garden.py — the painting on the garden page.
+"""garden.py: the painting on the garden page.
 
     python3 _tools/paint/garden.py                 paint everything the page uses
     python3 _tools/paint/garden.py night wide --preview out.png --scale 0.5

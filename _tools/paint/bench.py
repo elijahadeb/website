@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bench.py — the painting on the front page of deadsilicon.com.
+"""bench.py: the painting on the front page of deadsilicon.com.
 
     python3 _tools/paint/bench.py                 paint everything the site uses
     python3 _tools/paint/bench.py night wide      paint one picture (views: wide, tall, and the
@@ -12,7 +12,7 @@ dell, the keyboard, the phone on its gooseneck that films every session, the
 raspberry pi, the meter in the wall socket, and a bare bulb. at night the bulb is
 the light and the moths come. by day the sun comes through the burglar bars.
 
-the brief the painter works to — one hand, so the pictures agree with each other:
+the brief the painter works to: one hand, so the pictures agree with each other:
   - planes first. every surface is one colour decision, laid with a flat brush in
     the direction the surface runs. detail goes on last and there is little of it.
   - colour only shows where there is light. shadows are not black, they are the

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ds — keep deadsilicon.com up to date without touching html.
+"""ds: keep deadsilicon.com up to date without touching html.
 
 everything the pages show that changes lives in data.js, and every page reads it.
 each command below edits data.js, checks it, and with --push commits and pushes;
@@ -46,7 +46,7 @@ from datetime import datetime, timedelta, timezone, date
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data.js')
 SITE = 'https://deadsilicon.com/'
-HEADER = '''/* data.js — everything on the site that changes, in one place. every page reads it.
+HEADER = '''/* data.js: everything on the site that changes, in one place. every page reads it.
 
    the easy way is _tools/ds (run `_tools/ds help`): it edits this file, checks it,
    commits and pushes. editing by hand works too, including on github.com from a
@@ -256,7 +256,7 @@ def problems(data):
                 errs.append(f'garden note {i} is {n.get("status")} but its page is missing')
     for a, b in data['garden']['links']:
         if a not in ids or b not in ids:
-            errs.append(f'garden link {a} — {b} points at a note that does not exist')
+            errs.append(f'garden link {a} to {b} points at a note that does not exist')
     return errs, warns
 
 
@@ -287,7 +287,7 @@ def make_page(template, page, title, crumb_href, crumb_name, here, back_href, ba
         return False
     src = os.path.join(ROOT, '_templates', template)
     s = open(src, encoding='utf-8').read()
-    s = re.sub(r'\n  TEMPLATE — not published[^\n]*\n[^\n]*\n', '\n', s, count=1)
+    s = re.sub(r'\n  TEMPLATE: not published[^\n]*\n[^\n]*\n', '\n', s, count=1)
     full = f'{title} · dead-silicon' if template == 'post.html' else f'{title} · the garden · dead-silicon'
     s = re.sub(r'<title>.*?</title>', f'<title>{esc(full)}</title>', s, count=1)
     s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + full.replace('"', '&quot;'), s, count=1)
@@ -451,7 +451,7 @@ def cmd_gate(a):
             die(f'{page} does not exist yet; write it before publishing')
         g['status'], g['date'] = res, fmt(parse(a.date) if a.date else today())
         print(f'  gate "{g["title"]}" published · {g["date"]} · [{res}]')
-        done(a, data, f'log: {g["title"]} — {res}')
+        done(a, data, f'log: {g["title"]} ({res})')
 
 
 def cmd_write(a):
@@ -555,8 +555,8 @@ def cmd_link(a):
     if any({x, y} == {a.a, a.b} for x, y in links):
         die(f'{a.a} and {a.b} are already linked')
     links.append([a.a, a.b])
-    print(f'  linked {a.a} — {a.b}')
-    done(a, data, f'garden: link {a.a} — {a.b}')
+    print(f'  linked {a.a} to {a.b}')
+    done(a, data, f'garden: link {a.a} to {a.b}')
 
 
 def cmd_status(a):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""marks.py — the small painted marks the pages use: a long dry rule, a swash to sit
+"""marks.py: the small painted marks the pages use: a long dry rule, a swash to sit
 behind a word, and a strip of single dabs (one per day of the year on the home page).
 
 each is one white stroke saved as a transparency mask, so css can tint it to

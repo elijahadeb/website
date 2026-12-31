@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- dead-silicon — writings: the thinking layer. essays (long technical
+<!-- dead-silicon, writings: the thinking layer. essays (long technical
      teardowns) + notes (short observations). text-forward, no icon grid.
-     execution telemetry (gates, hashes) lives in log.html — never here.
+     execution telemetry (gates, hashes) lives in log.html, never here.
      the list itself lives in data.js: _tools/ds write / publish keeps it. -->
 <html lang="en" data-theme="light">
 <head>
@@ -9,11 +9,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>writings · dead-silicon</title>
-<meta name="description" content="Essays and notes from the dead-silicon project — the thinking layer.">
+<meta name="description" content="Essays and notes from the dead-silicon project: the thinking layer.">
 <meta property="og:title" content="writings · dead-silicon">
 <meta property="og:description" content="Long technical teardowns and short notes. The log records what happened; this is what I make of it.">
 <meta name="twitter:card" content="summary_large_image">
-<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE — x, whatsapp and slack
+<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE: x, whatsapp and slack
      fetch from their own servers, so a relative path unfurls as a blank box.
      og.png is made by banner.py from the night painting. -->
 <meta property="og:type" content="article">
@@ -75,7 +75,7 @@ h2{margin:44px 0 0;font-size:1rem;font-weight:800;letter-spacing:.01em}
 .row.wip .rt{color:var(--dim)}
 .row.wip .rg{color:var(--faint)}
 .row.wip:hover .rt{color:var(--dim)}
-/* cycling verbs, typed then deleted — css only, no javascript.
+/* cycling verbs, typed then deleted. css only, no javascript.
    each word is an <i> with overflow:hidden and an animated width. the face is
    monospace, so width in ch is exactly the character count and steps(n) reveals
    one glyph per step.
@@ -83,7 +83,7 @@ h2{margin:44px 0 0;font-size:1rem;font-weight:800;letter-spacing:.01em}
    the caret is the right border: it rides the text edge for free, because it sits
    on the element whose width is animating. the catch is that css INTERPOLATES
    border-color across the gap between keyframes, so a dormant word will fade its
-   caret up at left:0 while another word is mid-type — two cursors on screen. every
+   caret up at left:0 while another word is mid-type: two cursors on screen. every
    colour change below is therefore bracketed by a stop 0.01% earlier, which makes
    it snap. reduced-motion pins word one, fully typed, caret still. */
 .verb{display:inline-block;position:relative;height:1.35em;vertical-align:baseline;
@@ -118,7 +118,7 @@ h2{margin:44px 0 0;font-size:1rem;font-weight:800;letter-spacing:.01em}
 @media (prefers-reduced-motion:reduce){
   .verb i{animation:none!important;width:0;border-color:transparent}
   .verb i:first-child{width:auto;border-color:var(--ember)}}
-/* footer — one sign-off, same on every page: who, the laws, where to go next. */
+/* footer. one sign-off, same on every page: who, the laws, where to go next. */
 footer{border-top:1px solid var(--line);margin-top:56px}
 footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .sig{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
@@ -137,7 +137,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .fnav a{text-decoration:none;color:var(--dim);padding:6px 0}
 .fnav a:hover{color:var(--ember)}
 .fnav .totop{margin-left:auto}
-/* the colon ticks with the clock — the page is running, not printed */
+/* the colon ticks with the clock: the page is running, not printed */
 .tk{animation:tk 2s steps(1) infinite}
 @keyframes tk{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
@@ -177,7 +177,7 @@ main .row .rt{font-size:1.5rem;font-weight:500;line-height:1.2}
 
 <main>
   <h1>writings</h1>
-  <p class="sub">the thinking layer — long technical teardowns and short notes.
+  <p class="sub">the thinking layer: long technical teardowns and short notes.
     the <a href="log.html">log</a> records what happened; this is what i make of it.</p>
 
   <h2>essays</h2>
@@ -210,7 +210,7 @@ main .row .rt{font-size:1.5rem;font-weight:500;line-height:1.2}
   </div>
 </footer>
 
-<script src="data.js?v=c1c402d8"></script>
+<script src="data.js?v=ec571faa"></script>
 <script>
 (function(){
 "use strict";
@@ -248,9 +248,9 @@ var fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",
 function tickClock(){var p=fmt.format(new Date()).split(":");
   clock.innerHTML="lagos "+p[0]+'<span class="tk">:</span>'+p[1]}
 tickClock();setInterval(tickClock,30000);
-/* orb — orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
+/* orb: orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
    is the banner's orb exactly. it turns now: each ring drifts at its own rate,
-   inner ones faster, while the light stays put — dots swell as they pass through
+   inner ones faster, while the light stays put, so dots swell as they pass through
    it. hover the sign-off and it spins up. still under reduced motion. */
 var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbLast=0;
 function drawOrb(){

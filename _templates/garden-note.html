@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--
-  TEMPLATE — not published (github pages skips folders that start with "_").
+  TEMPLATE: not published (github pages skips folders that start with "_").
   copy it next to index.html under its real name, then edit.
-  dead-silicon — garden note template (copy per concept)
-  SAMPLE CONTENT throughout: blanks are deliberate — law 1 applies to knowledge.
+  dead-silicon, garden note template (copy per concept)
+  SAMPLE CONTENT throughout: blanks are deliberate. law 1 applies to knowledge.
   made by `_tools/ds plant <id>`, which fills in the title, the crumb and the dates.
   TEND:  edit in place, then `_tools/ds tend <id>`; `_tools/ds evergreen <id>` when it stops changing.
   EDIT here: <title>, og:title, crumb, meta line, h1, body, sources.
@@ -14,12 +14,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>mmap &amp; the page cache · the garden · dead-silicon</title>
-<meta name="description" content="A living note from the dead-silicon garden — distilled, corrected in place.">
+<meta name="description" content="A living note from the dead-silicon garden: distilled, corrected in place.">
 <meta property="og:title" content="mmap & the page cache · the garden · dead-silicon">
-<meta property="og:description" content="A living note from the dead-silicon garden — distilled, corrected in place.">
+<meta property="og:description" content="A living note from the dead-silicon garden: distilled, corrected in place.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- SHARE CARD. when you copy this template, change og:url to the new
-     filename — otherwise every post shares as if it were this page.
+     filename, otherwise every post shares as if it were this page.
      og:url and og:image must stay ABSOLUTE: x, whatsapp and slack fetch from
      their own servers, so a relative path unfurls as a blank box. -->
 <meta property="og:type" content="article">
@@ -83,7 +83,7 @@ pre,code{font-feature-settings:"calt" 1}
 canvas.rule{position:absolute;left:0;top:0;width:10px;height:100%}
 .repro h2{margin:0;font-size:.82rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ember)}
 .repro p{font-size:.88rem;margin:12px 0 0}
-/* footer — one sign-off, same on every page: who, the laws, where to go next. */
+/* footer. one sign-off, same on every page: who, the laws, where to go next. */
 footer{border-top:1px solid var(--line);margin-top:56px}
 footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .sig{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
@@ -102,7 +102,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .fnav a{text-decoration:none;color:var(--dim);padding:6px 0}
 .fnav a:hover{color:var(--ember)}
 .fnav .totop{margin-left:auto}
-/* the colon ticks with the clock — the page is running, not printed */
+/* the colon ticks with the clock: the page is running, not printed */
 .tk{animation:tk 2s steps(1) infinite}
 @keyframes tk{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
@@ -138,14 +138,14 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
   <div class="meta"><b>[seed]</b> · planted __.__.__ · last tended __.__.__ ·
     <a href="garden.html#mmap">see it in the planter</a></div>
 
-  <!-- SAMPLE BODY — the note is unwritten; blanks are deliberate. -->
+  <!-- SAMPLE BODY: the note is unwritten; blanks are deliberate. -->
   <h2>the gist</h2>
-  <p>____ — the three-sentence version a stranger leaves with. what <code>mmap</code>
+  <p>____: the three-sentence version a stranger leaves with. what <code>mmap</code>
     actually promises, what the page cache actually does, and the one misconception
     this note exists to kill.</p>
 
   <h2>in practice</h2>
-  <p>what the engine taught me that the man page didn't: ____. measured, not assumed —
+  <p>what the engine taught me that the man page didn't: ____. measured, not assumed:
     the observation below came from a real run on the machine.</p>
 <pre><code># the command that produced the lesson
 ____
@@ -153,14 +153,14 @@ ____
 ____</code></pre>
 
   <h2>connects to</h2>
-  <p><a href="garden.html#gguf">gguf, byte by byte</a> — the weights this cache streams.
-    <a href="garden.html#perf">perf(1) &amp; rapl</a> — where the page faults show up as numbers.</p>
+  <p><a href="garden.html#gguf">gguf, byte by byte</a>: the weights this cache streams.
+    <a href="garden.html#perf">perf(1) &amp; rapl</a>: where the page faults show up as numbers.</p>
 
   <div class="repro">
     <canvas class="rule" aria-hidden="true"></canvas>
     <h2>sources</h2>
     <p><a href="https://man7.org/linux/man-pages/man2/mmap.2.html" target="_blank" rel="noopener">man 2 mmap</a> ·
-      ____ <!-- TODO: papers, kernel docs, book chapters — one line each, only what was actually read --></p>
+      ____ <!-- TODO: papers, kernel docs, book chapters. one line each, only what was actually read --></p>
   </div>
 </article>
 
@@ -233,9 +233,9 @@ var fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",
 function tickClock(){var p=fmt.format(new Date()).split(":");
   clock.innerHTML="lagos "+p[0]+'<span class="tk">:</span>'+p[1]}
 tickClock();setInterval(tickClock,30000);
-/* orb — orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
+/* orb: orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
    is the banner's orb exactly. it turns now: each ring drifts at its own rate,
-   inner ones faster, while the light stays put — dots swell as they pass through
+   inner ones faster, while the light stays put, so dots swell as they pass through
    it. hover the sign-off and it spins up. still under reduced motion. */
 var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbLast=0;
 function drawOrb(){

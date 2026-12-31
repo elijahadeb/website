@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  dead-silicon — writing template (copy per essay or note)
+  dead-silicon, writing template (copy per essay or note)
   SAMPLE CONTENT: this file doubles as the skeleton for the real week-two essay.
   EDIT: <title> + og (2), crumb, h1, meta, body. the title here should match the
   one in data.js, which is what the home page and the writings list show.
@@ -13,9 +13,9 @@
 <title>why the slowest gpu i own is the whole point · dead-silicon</title>
 <meta name="description" content="An essay from the dead-silicon project.">
 <meta property="og:title" content="why the slowest gpu i own is the whole point · dead-silicon">
-<meta property="og:description" content="An essay from the dead-silicon project — the thinking layer.">
+<meta property="og:description" content="An essay from the dead-silicon project: the thinking layer.">
 <meta name="twitter:card" content="summary_large_image">
-<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE — x, whatsapp and slack
+<!-- SHARE CARD. og:url and og:image must stay ABSOLUTE: x, whatsapp and slack
      fetch from their own servers, so a relative path unfurls as a blank box.
      og.png is made by banner.py from the night painting. -->
 <meta property="og:type" content="article">
@@ -71,7 +71,7 @@ pre{background:var(--panel);border:1px solid var(--line);padding:16px 18px;overf
   font-size:.85rem;line-height:1.7;margin:24px 0}
 pre code{background:none;padding:0}
 pre,code{font-feature-settings:"calt" 1}
-/* footer — one sign-off, same on every page: who, the laws, where to go next. */
+/* footer. one sign-off, same on every page: who, the laws, where to go next. */
 footer{border-top:1px solid var(--line);margin-top:56px}
 footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .sig{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
@@ -90,7 +90,7 @@ footer .wrap{max-width:var(--w);margin-inline:auto;padding:46px 20px 40px}
 .fnav a{text-decoration:none;color:var(--dim);padding:6px 0}
 .fnav a:hover{color:var(--ember)}
 .fnav .totop{margin-left:auto}
-/* the colon ticks with the clock — the page is running, not printed */
+/* the colon ticks with the clock: the page is running, not printed */
 .tk{animation:tk 2s steps(1) infinite}
 @keyframes tk{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
@@ -296,9 +296,9 @@ var fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",
 function tickClock(){var p=fmt.format(new Date()).split(":");
   clock.innerHTML="lagos "+p[0]+'<span class="tk">:</span>'+p[1]}
 tickClock();setInterval(tickClock,30000);
-/* orb — orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
+/* orb: orb_stamp() from stylize.py, same recipe and seed as og.png, so at rest it
    is the banner's orb exactly. it turns now: each ring drifts at its own rate,
-   inner ones faster, while the light stays put — dots swell as they pass through
+   inner ones faster, while the light stays put, so dots swell as they pass through
    it. hover the sign-off and it spins up. still under reduced motion. */
 var orbEl=q("#orb"), orbPts=null, orbT=0, orbW=1, orbGoal=1, orbRun=false, orbLast=0;
 function drawOrb(){

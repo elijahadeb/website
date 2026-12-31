@@ -1,7 +1,7 @@
-"""world.py — just enough of a room for a painter to stand in.
+"""world.py: just enough of a room for a painter to stand in.
 
 a camera, boxes, and lamps. nothing here draws: it answers two questions the
-painter keeps asking — "where on the canvas is this corner?" and "how much light
+painter keeps asking: "where on the canvas is this corner?" and "how much light
 reaches this spot, and what colour is it?". shadows are real: a spot is dark
 because something stands between it and the lamp.
 """

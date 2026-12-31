@@ -1,4 +1,4 @@
-/* room.js — the painting on the front page, lit while you watch.
+/* room.js: the painting on the front page, lit while you watch.
 
    _tools/paint/live.py paints the bench with no light in it, and writes down where in the
    room every stroke stands and which way it faces. this file is the light. it does what the
@@ -14,6 +14,10 @@
 
    so a stroke changes colour all at once, the way paint does, and the shadows are real.
    the lamp, its cord and the moths are drawn on a second canvas laid over the first.
+
+   the room can have a guest (reboot.js). it stands in the way of the light like the laptop
+   does, it can shine a little itself, and it can ask for more paint: loose strokes, laid
+   over the finished picture in the same light.
 
    plain webgl2, no library. where there isn't any, DSRoom returns null and the page shows
    the picture bench.py painted instead (easel.js).
@@ -80,9 +84,21 @@ uniform vec3 uLo,uHi,uEye,uR,uU;
 uniform vec3 uLamp,uLampC,uScrP,uScrN,uScrC,uSkyP,uSkyC,uUp,uDn,uSun,uSunC,uWallC;
 uniform ivec2 uWall;uniform vec4 uWin;uniform float uBar[6];
 uniform vec3 uBC[${nb}],uBH[${nb}];uniform mat3 uBR[${nb}];uniform vec4 uBall[${ns}];uniform vec3 uBallLo,uBallHi;
+uniform int uBody,uSteps;uniform vec4 uCapA[14],uCapB[14],uNear;uniform vec3 uStepA[10],uStepB[10],uStackA,uStackB,uLed,uLedC;
 layout(location=0) out vec4 oLight;layout(location=1) out vec4 oRake;
 
 vec3 solid(vec3 d){return d+vec3(lessThan(abs(d),vec3(1e-7)))*1e-7;}
+/* how near a ray passes to a rod, squared */
+float near(vec3 o,vec3 d,vec3 a,vec3 b){
+  vec3 u=b-a,w=o-a;float A=dot(d,d),B=dot(d,u),C=dot(u,u)+1e-9,D=dot(d,w),E=dot(u,w);
+  float s=clamp((B*E-C*D)/max(A*C-B*B,1e-12),0.,1.),t=clamp((B*s+E)/C,0.,1.);
+  s=clamp((B*t-D)/A,0.,1.);vec3 g=w+d*s-u*t;return dot(g,g);
+}
+bool bare=false;
+bool slab(vec3 o,vec3 d,vec3 lo,vec3 hi){
+  vec3 q=1./solid(d),a=(lo-o)*q,b=(hi-o)*q,n=min(a,b),f=max(a,b);
+  return max(max(n.x,n.y),max(n.z,1e-3))<min(min(f.x,f.y),min(f.z,1.));
+}
 /* does anything stand between o and o+d? */
 bool open(vec3 o,vec3 d){
   for(int i=0;i<${nb};i++){
@@ -99,6 +115,13 @@ bool open(vec3 o,vec3 d){
       if(dot(e,e)<r&&dot(c,c)>r*3.)return false;
     }
   }
+  /* the guest is a bundle of rods, and may have built something. on the bare wall and desk its
+     shadow is finer than a brush stroke, so that is left for the last pass */
+  if(uBody>0&&!bare){
+    vec3 c=uNear.xyz-o,e=c-d*clamp(dot(c,d)/dot(d,d),0.,1.);
+    if(dot(e,e)<uNear.w*uNear.w)for(int i=0;i<uBody;i++)if(near(o,d,uCapA[i].xyz,uCapB[i].xyz)<uCapA[i].w*uCapA[i].w)return false;
+  }
+  if(uSteps>0&&slab(o,d,uStackA,uStackB))for(int i=0;i<uSteps;i++)if(slab(o,d,uStepA[i],uStepB[i]))return false;
   return true;
 }
 /* what the window lets through: the opening, less its frame and the bars */
@@ -118,7 +141,7 @@ void main(){
   float gloss=float[4](0.,.3,.5,.9)[low>>6];
   vec2 f=(b.yz-128.)/127.;vec3 N=vec3(f,1.-abs(f.x)-abs(f.y));
   if(N.z<0.)N.xy=(1.-abs(N.yx))*vec2(N.x>=0.?1.:-1.,N.y>=0.?1.:-1.);
-  N=normalize(N);
+  N=normalize(N);bare=N.z>.93&&P.z<.03||N.y>.93&&abs(P.y-.75)<.006;
   vec3 O=P+N*.006,V=normalize(uEye-P);
   float up=.5+.5*N.y,shine=0.;
   vec3 tot=uUp*up+uDn*(1.-up);
@@ -165,6 +188,9 @@ void main(){
     if(v>0.){vec3 c=uSunC*ns*v;tot+=c;float k=lum(c);sum+=k;rake+=k*vec2(dot(-uSun,uR),dot(uSun,uU));
       shine+=pow(max(0.,dot(N,normalize(-uSun+V))),40.)*gloss*v*uSunC.r;}
   }
+  /* and whatever light the guest has of its own */
+  if(uLedC.r+uLedC.g+uLedC.b>1e-5){vec3 l=uLed-P;float d2=dot(l,l);vec3 w=l/sqrt(d2);float nd=(dot(N,w)+.35)/1.35;
+   if(nd>0.&&d2<1.){vec3 c=uLedC*nd/(d2+.0016);tot+=c;float k=lum(c);sum+=k;rake+=k*vec2(dot(w,uR),-dot(w,uU));}}
   if(id>uWall.x&&id<=uWall.y)tot*=uWallC;
   oLight=vec4(tot,shine);
   /* and two numbers of its own, because no two strokes are mixed quite alike */
@@ -211,13 +237,48 @@ uniform sampler2D tPaint,tBlock,tSlope,tGlow,tPlans,tDay,tNight,tLight,tRake;
 uniform vec4 uGlass,uBulb,uCursor;
 uniform float uExp,uChroma,uGlow,uOut,uBlink,uTallness,uReplay,uHang;
 uniform vec3 uHaze,uDusk,uPencil;
+uniform sampler2D tStrokes,tRoom;uniform int uBody,uRows;uniform vec4 uCapA[14],uCapB[14],uNear;
+uniform vec3 uLo,uHi,uEye,uF,uR,uU,uLamp,uLampC,uUp,uDn,uSun,uSunC,uSkyP,uSkyC;uniform float uK;
 in vec2 uv;out vec4 o;
+/* how much of a light gets past the guest: a is lit from a+l, by something r across */
+float past(vec3 a,vec3 l,float r){
+  vec3 c=uNear.xyz-a,e=c-l*clamp(dot(c,l)/dot(l,l),0.,1.);float v=1.,A=dot(l,l);
+  if(dot(e,e)>uNear.w*uNear.w*1.2)return 1.;
+  for(int i=0;i<uBody;i++){
+    vec3 p=uCapA[i].xyz,u=uCapB[i].xyz-p,w=a-p;float B=dot(l,u),C=dot(u,u)+1e-9,D=dot(l,w),E=dot(u,w);
+    float s=clamp((B*E-C*D)/max(A*C-B*B,1e-12),0.,1.),t=clamp((B*s+E)/C,0.,1.);s=clamp((B*t-D)/A,0.,1.);
+    float q=r*s+.0012;v*=smoothstep(uCapA[i].w-q,uCapA[i].w+q,length(w+l*s-u*t));
+  }
+  return v;
+}
+/* the guest isn't paint, so its shadow isn't either: it falls across the brushwork, and only
+   its edge is roughened by the strokes it lands on */
+vec3 shaded(vec3 light){
+  ivec3 t=ivec3(texelFetch(tStrokes,ivec2(uv*vec2(textureSize(tStrokes,0))),0).rgb*255.+.5);ivec2 at=ivec2(t.g,t.r);
+  vec3 a=floor(texelFetch(tRoom,at,0).rgb*255.+.5),b=floor(texelFetch(tRoom,at+ivec2(0,uRows),0).rgb*255.+.5);int low=int(b.x);
+  vec3 P=uLo+(uHi-uLo)*(a*4.+vec3(low&3,(low>>2)&3,(low>>4)&3))/1023.;
+  vec2 f=(b.yz-128.)/127.;vec3 N=vec3(f,1.-abs(f.x)-abs(f.y));if(N.z<0.)return light;N=normalize(N);
+  bool wall=N.z>.93&&P.z<.03,desk=N.y>.93&&abs(P.y-.75)<.006;if(!wall&&!desk)return light;
+  vec3 ray=uF*uK+uR*(uv.x-.5)-uU*(uv.y-.5)*uTallness,p=uEye+ray*(wall?(P.z-uEye.z)/ray.z:(P.y-uEye.y)/ray.y);
+  p=mix(p,P,.09)+N*.001;
+  vec3 floor_=min(light,uUp*(.5+.5*N.y)+uDn*(.5-.5*N.y)),l=uLamp-p;float d2=dot(l,l),nd=(dot(N,l)/sqrt(d2)+.25)/1.25;
+  /* what would be left of the light without the lamp, or without the sun */
+  const vec3 Y=vec3(.30,.59,.11);
+  vec3 q=uSkyP-p;float k=dot(q,q),sky=dot(uSkyC,Y)*max(0.,(dot(N,q)/sqrt(k)+.5)/1.5)/(k+.015)+.004;
+  float by=uLampC.r>.0005&&nd>0.?dot(uLampC,Y)*nd/(d2+.015):0.,ns=dot(N,-uSun),day=ns>0.?dot(uSunC,Y)*ns:0.;
+  if(day>.001){                                             /* only where the sun does come in */
+    float in_=smoothstep(.45,.85,(dot(light-floor_,Y)-sky-by)/day);
+    if(in_>0.)light=mix(light,floor_+(light-floor_)*(sky+by)/(sky+by+day),(1.-past(p,-uSun*.6,.012))*in_);}
+  if(by>0.)light=mix(floor_+(light-floor_)*sky/(sky+by),light,past(p,l,.011));
+  return light;
+}
 vec3 tone(vec3 x){
   vec3 c=1.-exp(-max(x,0.)*uExp);c+=uHaze*(1.-c);
   float g=dot(c,vec3(.30,.59,.11));return clamp(g+(c-g)*uChroma,0.,1.);}
 void main(){
   vec4 plan=texture(tPlans,uv),light=texture(tLight,uv),rake=texture(tRake,uv);
   vec3 slope=texelFetch(tSlope,ivec2(uv*vec2(textureSize(tSlope,0))),0).xyz;
+  if(uBody>0)light.rgb=shaded(light.rgb);
   vec3 c=tone(texture(tPaint,uv).rgb*light.rgb+light.a*vec3(1.,.80,.55))*plan.r;
   if(plan.g>.004){
     vec2 g=clamp((uv-uGlass.xy)/uGlass.zw,.004,.996);
@@ -249,6 +310,29 @@ void main(){
   o=vec4(clamp(c,0.,1.)*on+uPencil*line,on+line);
 }`;
 
+/* 4. loose strokes, laid on top: one instance each. where it is, how it lies, how wide, what
+   colour (already lit), and which way the light rakes it. all in pixels of the picture */
+var DABV=`#version 300 es
+layout(location=0) in vec4 aAt;layout(location=1) in vec4 aCol;layout(location=2) in vec4 aHow;
+uniform vec2 uSize;out vec2 q;flat out vec4 col,how;flat out vec2 half_;
+void main(){vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;float L=max(length(aAt.zw),1e-3);
+  vec2 a=aAt.zw/L,b=vec2(-a.y,a.x),h=vec2(L,aHow.x);q=k*(h+1.2);half_=h;col=aCol;how=vec4(aHow.x,aHow.y,dot(aHow.zw,a),dot(aHow.zw,b));
+  vec2 p=(aAt.xy+a*q.x+b*q.y)/uSize*2.-1.;gl_Position=vec4(p.x,-p.y,0,1);}`;
+var DABF=HEAD+`
+in vec2 q;flat in vec4 col,how;flat in vec2 half_;out vec4 o;
+float r1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(r1(i),r1(i+vec2(1,0)),f.x),mix(r1(i+vec2(0,1)),r1(i+vec2(1,1)),f.x),f.y);}
+float hair(vec2 p){return .62*no(vec2(p.x*.05+how.y*9.,p.y*.85+how.y*31.))+.38*no(vec2(p.x*.16+how.y*5.,p.y*1.9+how.y*17.));}
+void main(){
+  float v=q.y/half_.y,n=no(vec2(v*2.6+how.y*7.,how.y*13.)),rag=min(half_.x*.5,half_.y*(.25+1.1*n))*(how.y>1.5?.22:1.);      /* a seed over 2 is for something with corners */
+  float in_=min(half_.x-rag*(.35+.65*abs(v))-abs(q.x)+half_.y*.18,half_.y*(1.-.10*no(vec2(q.x*.12+how.y*3.,how.y)))-abs(q.y));
+  float a=clamp(in_+.5,0.,1.)*col.a;if(a<.004)discard;
+  float s=(hair(q+vec2(0,.55))-hair(q-vec2(0,.55)))*how.w*1.5+(hair(q+vec2(.8,0))-hair(q-vec2(.8,0)))*how.z;
+  s+=smoothstep(.55,1.,abs(v))*sign(v)*-.32*how.w;
+  vec3 c=col.rgb*(1.+.52*tanh(s*2.6))+clamp(s*2.2-.55,0.,1.)*(.04+.10*dot(col.rgb,vec3(.33)));
+  o=vec4(clamp(c,0.,1.)*a,a);}`;
+
 /* ------------------------------------------------------------------------ the room */
 window.DSRoom=function(cv,over,opt){
 var gl=null;
@@ -265,17 +349,17 @@ var sky=null;
 /* the lamp: where it is, how fast it is going, where it is wanted, and how bright */
 var lamp={p:HOME.slice(),v:[0,0,0],to:HOME.slice(),held:false,on:0,want:1,warm:0};
 var sun=1, sunWant=1;                                       /* a cloud, for the end of the replay */
-var ALL=1e9, now=ALL, clock=null, lampAfter=1;              /* how many strokes are down, and the replay */
+var ALL=1e9, now=ALL, clock=null, lampAfter=1, unlit=false;              /* how many strokes are down, and the replay */
 var blink=1, dirty=0, fresh=true, half=0, raf=0, last=0, seen=true;
-var quality=1, pace=[], before=0, settled=false;            /* how large to draw, and how the last frames went */
+var quality=1, able=pacer(24), stirred=0, sharpen=0;        /* how large to draw, now and while things move */
 
 function fail(why){if(dead)return;dead=true;cancelAnimationFrame(raf);clearInterval(blinker);if(opt.onfail)opt.onfail(why)}
 cv.addEventListener("webglcontextlost",function(e){e.preventDefault();fail("lost")});
 
 /* ------------------------------------------------------------- the card's own things */
 /* start them compiling now, while the pictures load, and only ask how it went later */
-function program(fs){
-  var p=gl.createProgram();p.parts=[[gl.VERTEX_SHADER,QUAD],[gl.FRAGMENT_SHADER,fs]].map(function(k){
+function program(fs,vs){
+  var p=gl.createProgram();p.parts=[[gl.VERTEX_SHADER,vs||QUAD],[gl.FRAGMENT_SHADER,fs]].map(function(k){
     var s=gl.createShader(k[0]);gl.shaderSource(s,k[1]);gl.compileShader(s);gl.attachShader(p,s);return s});
   gl.linkProgram(p);return {p:p,u:null};
 }
@@ -350,7 +434,45 @@ function exact(t,w,row,sum){
 /* ------------------------------------------------------------- hanging a picture */
 var PARTS=["paint","block","relief","glow","masks","strokes","room","out-day","out-night"];
 var KIND={strokes:"data",room:"data",masks:"grey",relief:"grey"};
-(function(){var m=opt.meta.wide;P.light=program(LIGHT(m.boxes.length,m.balls.length));P.share=program(SHARE);P.plans=program(PLANS);P.slope=program(SLOPE);P.paint=program(PAINT)})();
+(function(){var m=opt.meta.wide;P.light=program(LIGHT(m.boxes.length,m.balls.length));P.share=program(SHARE);P.plans=program(PLANS);P.slope=program(SLOPE);P.paint=program(PAINT);P.dab=program(DABF,DABV)})();
+/* the guest: g.rods [[ax,ay,az,r,bx,by,bz],..], g.steps [[lo],[hi]] pairs, g.led and g.ledC, g.dim (how far
+   the house lights are down, 0..1), g.dabs and g.ndabs (loose strokes, 12 numbers each) */
+var guest=null, looseBuf=null, looseVao=null, cursorIs=null;
+function loose(){
+  if(!guest||!guest.ndabs||!P.dab)return;
+  try{use("dab",{uSize:[M.w,M.h]})}catch(e){console.warn(e.message);P.dab=null;return}      /* a card that can't: the picture goes on without */
+  if(!looseVao){
+    looseVao=gl.createVertexArray();looseBuf=gl.createBuffer();gl.bindVertexArray(looseVao);gl.bindBuffer(gl.ARRAY_BUFFER,looseBuf);
+    for(var i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,i*16);gl.vertexAttribDivisor(i,1)}
+    gl.bindVertexArray(null);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
+  gl.bindVertexArray(looseVao);gl.bindBuffer(gl.ARRAY_BUFFER,looseBuf);
+  gl.bufferData(gl.ARRAY_BUFFER,guest.dabs.subarray(0,guest.ndabs*12),gl.DYNAMIC_DRAW);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,guest.ndabs);
+  gl.disable(gl.BLEND);gl.bindVertexArray(null);
+}
+var NONE4=new Float32Array(56),NONE3=new Float32Array(30);
+function company(set){                                      /* what the light needs to know about the guest */
+  var g=guest,rods=g&&g.rods||[],st=g&&g.steps||[],i,j;
+  set.uBody=rods.length;set.uSteps=st.length;set.uLedC=g&&g.ledC||[0,0,0];set.uLed=g&&g.led||[0,0,0];
+  if(rods.length){
+    var A=NONE4.slice(),B=NONE4.slice(),c=[0,0,0],r=0;
+    for(i=0;i<rods.length;i++)for(j=0;j<3;j++)c[j]+=(rods[i][j]+rods[i][j+4])/2/rods.length;
+    for(i=0;i<rods.length;i++){var a=rods[i],b=[a[4],a[5],a[6]];
+      A.set(a.slice(0,4),i*4);B.set(b,i*4);
+      [a,b].forEach(function(p){var d=sub(p,c);r=Math.max(r,Math.sqrt(dot(d,d))+a[3])})}
+    set.uCapA=A;set.uCapB=B;set.uNear=[c[0],c[1],c[2],r];
+  }
+  if(st.length){
+    var lo=NONE3.slice(),hi=NONE3.slice(),L=[9,9,9],H=[-9,-9,-9];
+    for(i=0;i<st.length;i++)for(j=0;j<3;j++){lo[i*3+j]=st[i][0][j];hi[i*3+j]=st[i][1][j];L[j]=Math.min(L[j],st[i][0][j]);H[j]=Math.max(H[j],st[i][1][j])}
+    set.uStepA=lo;set.uStepB=hi;set.uStackA=L;set.uStackB=H;
+  }
+  return set;
+}
+function house(){return 1-(guest&&guest.dim||0)}
 
 function hang(name){
   /* v changes with every repaint, so an old picture never meets a new list of strokes */
@@ -412,7 +534,8 @@ function fixed(){
     uBC:flat("boxes",0,3),uBH:flat("boxes",3,6),uBR:flat("boxes",6,15),uBall:flat("balls",0,4),uBallLo:lo,uBallHi:hi,
     uWin:WIN,uBar:BARS,uSkyP:[-.68,1.28,.12],uScrN:n,uScrP:add(s.slice(0,3),n,.0235),uWall:[m.n[0],m.n[1]]});
   use("share",{uHalf:[m.w/2,m.h/2],uUnder:m.n[0],uBlock:m.n[2]});
-  use("paint",{uGlass:m.win,uCursor:m.cursor||[0,0,0,0],uTallness:m.h/m.w});
+  use("paint",{uGlass:m.win,uCursor:m.cursor||[0,0,0,0],uTallness:m.h/m.w,
+    uRows:F.light.h,uLo:m.box[0],uHi:m.box[1],uEye:m.cam.pos,uF:m.cam.f,uR:m.cam.r,uU:m.cam.u,uK:m.cam.k,uSkyP:[-.68,1.28,.12]});
 }
 
 /* --------------------------------------------------------- between room and canvas */
@@ -443,16 +566,20 @@ function reach(u,v,lift){
 
 /* ------------------------------------------------------------------------ drawing */
 /* the light is laid over the last frame's light, so it settles softly. while things move,
-   half the strokes are looked at each frame, and fewer rays are sent */
+   half the strokes are looked at each frame, and fewer rays are sent. but when the lamp has just
+   jumped from dark to bright it is all of them, or half the picture would be left behind */
+var litAt=0;
 function drawLight(ease,fine){
   var s=sky,f=F.light,mid=f.h>>1;
   if(ease<1){gl.enable(gl.BLEND);gl.blendColor(0,0,0,ease);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA)}
-  if(!fine){half=1-half;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,half?mid:0,256,half?f.h-mid:mid)}
-  draw("light",f.f,256,f.h,{tRoom:T.room},{uFine:fine?1:0,uLamp:lamp.p,uLampC:mul(LAMP,lamp.on),
-    uScrC:mul([.055,.072,.1],1+1.6*(1-Math.min(1,lamp.on))*(1-s.day)),
-    uSkyC:s.sky,uUp:s.up,uDn:s.dn,uSun:s.sun,uSunC:mul(s.sunC,sun),uWallC:s.wall});
+  var all=fine||Math.abs(lamp.on-litAt)>.08;litAt=lamp.on;
+  if(!all){half=1-half;gl.enable(gl.SCISSOR_TEST);gl.scissor(0,half?mid:0,256,half?f.h-mid:mid)}
+  var k=house();
+  draw("light",f.f,256,f.h,{tRoom:T.room},company({uFine:fine?1:0,uLamp:lamp.p,uLampC:mul(LAMP,lamp.on),
+    uScrC:screenLight(),uSkyC:mul(s.sky,k),uUp:mul(s.up,k),uDn:mul(s.dn,k),uSun:s.sun,uSunC:mul(s.sunC,sun*k),uWallC:s.wall}));
   gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);
 }
+function screenLight(){return mul([.055,.072,.1],1+1.6*(1-Math.min(1,lamp.on))*(1-sky.day))}
 function exposure(){return sky.exp*(1+.38*(1-Math.min(1,lamp.on))*(1-sky.day))}       /* with the lamp out, your eyes adjust */
 function drawShare(){
   draw("share",F.share.f,F.share.w,F.share.h,{tStrokes:T.strokes,tLight:F.light.t[0],tRake:F.light.t[1],tPaint:T.paint},
@@ -460,10 +587,12 @@ function drawShare(){
 }
 function drawPaint(){
   var s=sky,b=onCanvas(lamp.p),dark=(1-Math.min(1,lamp.on))*(1-s.day);
+  var k=house();
   draw("paint",null,cv.width,cv.height,{tPaint:T.paint,tBlock:T.block,tSlope:F.slope.t[0],tGlow:T.glow,tPlans:F.plans.t[0],
-    tDay:T["out-day"],tNight:T["out-night"],tLight:F.share.t[0],tRake:F.share.t[1]},
-    {uExp:exposure(),uChroma:s.chroma-.30*dark,uGlow:s.glow,uOut:s.out,uBlink:blink,uReplay:now<M.strokes?1:0,
-     uHaze:s.haze,uDusk:s.dusk,uHang:2-Math.min(1,lamp.on)*(1-.5*s.day),uPencil:pencilInk(),uBulb:[b[0],b[1],b[2]*.03,now<M.strokes?0:lamp.on]});
+    tDay:T["out-day"],tNight:T["out-night"],tLight:F.share.t[0],tRake:F.share.t[1],tStrokes:T.strokes,tRoom:T.room},
+    company({uLamp:lamp.p,uLampC:mul(LAMP,lamp.on),uUp:mul(s.up,k),uDn:mul(s.dn,k),uSun:s.sun,uSunC:mul(s.sunC,sun*k),uSkyC:mul(s.sky,k),uExp:exposure(),uChroma:s.chroma-.30*dark,uGlow:s.glow,uOut:s.out*(1-.75*(1-house())),uBlink:cursorIs===null?blink:cursorIs,uReplay:now<M.strokes?1:0,
+     uHaze:s.haze,uDusk:s.dusk,uHang:2-Math.min(1,lamp.on)*(1-.5*s.day),uPencil:pencilInk(),uBulb:[b[0],b[1],b[2]*.03,now<M.strokes?0:lamp.on]}));
+  loose();
 }
 
 /* the lamp on its cord, and whoever has come to see it */
@@ -547,18 +676,35 @@ function move(dt){                                          /* returns whether a
   if(Math.abs(sun-sunWant)>.004){sun+=(sunWant-sun)*Math.min(1,dt*2.6);busy=true}else sun=sunWant;
   return busy;
 }
+/* how large a machine can draw and still keep up, learned from how the last frames went. a slow one
+   gets a smaller picture, not a slower lamp. if a smaller one is no quicker (a phone saving its
+   battery draws thirty frames a second whatever you do) it gets it back */
+function pacer(slow){
+  var o={q:1},pace=[],before=0,after=0,tries=0;
+  o.tell=function(ms,t){                                    /* one frame took so long. now and then this is enough to go on, and it says how long they take */
+    if(ms>250||t<after||pace.push(ms)<24)return 0;
+    var mid=pace.sort(function(a,b){return a-b})[12];pace=[];
+    if(before&&mid>before*.88){o.q/=.7;before=0;tries++;after=t+8000}
+    else if(mid>slow&&o.q>.5&&tries<2){before=mid;o.q*=.7}
+    else before=0;
+    return mid;
+  };
+  return o;
+}
 function frame(t){
   raf=0;if(dead||!M)return;
   var spent=last?t-last:16,dt=Math.min(.05,spent/1000),lit=dirty>0;last=t;
   if(clock){                                                /* the replay */
     var g=(t-clock.t0)/clock.ms,n=M.n;
-    if(g>=1){now=ALL;clock=null;lamp.want=lampAfter;sunWant=1;lamp.v=[.55,0,0];if(opt.ondone)opt.ondone()}
+    if(g>=1){now=ALL;clock=null;unlit=true;if(!opt.ondone||opt.ondone(lightUp)!==false)lightUp()}
     /* slow at the first touch, quick through the walls, slow again for the small things */
     else{g=Math.max(0,g);now=g<.42?n[0]+(n[2]-n[0])*ease(g/.42):n[2]+(M.strokes-n[2])*ease((g-.42)/.58);if(opt.onstroke)opt.onstroke(now)}
     lit=true;
   }
   var busy=move(dt);
-  if((busy||clock)&&!still)tune(spent);
+  if(busy||clock||dirty>0&&guest&&!guest.calm){              /* drawn as large as it can be while things move, and in full once they don't */
+    stirred=t;if(!still){able.tell(spent,t);if(quality!==able.q){quality=able.q;size()}}
+  }else if(quality!==1&&t-stirred>2400){quality=1;size()}
   if(busy)dirty=12;                                         /* a few frames more, for the light to settle */
   if(busy||dirty>0){
     var end=dirty<=1||still;
@@ -569,18 +715,11 @@ function frame(t){
   var out=fly(dt,t/1000);
   drawOver();
   if(opt.onlamp){var at=onCanvas(lamp.p);opt.onlamp(at[0],at[1],at[2]*.03,now<M.strokes?0:lamp.on)}
-  if(seen&&!document.hidden&&(dirty>0||busy||clock||out&&!still))raf=requestAnimationFrame(frame);else last=0;
+  if(seen&&!document.hidden&&(dirty>0||busy||clock||out&&!still)){if(!raf)raf=requestAnimationFrame(frame)}      /* once: something above may have asked already */
+  else{last=0;if(quality!==1&&!sharpen)sharpen=setTimeout(function(){sharpen=0;kick()},2500)}
 }
-/* a slow machine gets a smaller canvas, not a slower lamp. if a smaller one is no quicker
-   (a phone saving its battery draws thirty frames a second whatever you do) it gets it back */
-function tune(ms){
-  if(settled)return;
-  if(pace.push(ms)<20)return;
-  var mid=pace.sort(function(a,b){return a-b})[10];pace=[];
-  if(before&&mid>before*.85){quality/=.7;settled=true;size()}
-  else if(mid>26&&quality>.5){before=mid;quality*=.7;size()}
-  else before=0;
-}
+/* the last stroke is down. the light comes on now, or, if ondone says false, when it calls this */
+function lightUp(){if(!unlit)return;unlit=false;lamp.want=lampAfter;sunWant=1;lamp.v=[.55,0,0];touch()}
 function kick(){if(!raf&&!dead&&M)raf=requestAnimationFrame(frame)}
 function touch(){dirty=Math.max(dirty,still?1:12);kick()}
 /* the terminal's cursor, while the picture is on screen */
@@ -597,15 +736,16 @@ api.show=function(name,play){
 api.play=function(ms){
   if(still)return;
   now=0;if(!M)return;
-  if(!clock)lampAfter=lamp.want;
+  if(!clock&&!unlit)lampAfter=lamp.want;
+  unlit=false;
   lamp.want=lamp.on=0;sunWant=sun=0;now=M.n[0];fresh=true;
   clock={t0:performance.now()+320,ms:ms||5200};touch();
 };
-api.finish=function(){now=ALL;if(clock){clock=null;lamp.want=lampAfter;sunWant=1}touch()};
+api.finish=function(){now=ALL;if(clock||unlit){clock=null;unlit=false;lamp.want=lampAfter;sunWant=1}touch()};
 /* the time in the room: which day of the year, and minutes past midnight in lagos */
 api.hour=function(d,m){sky=lightAt(d,m);touch();return sky};
-api.lampOn=function(on){if(clock)lampAfter=on?1:0;else lamp.want=on?1:0;touch()};
-api.isOn=function(){return (clock?lampAfter:lamp.want)>0};
+api.lampOn=function(on){if(clock||unlit)lampAfter=on?1:0;else lamp.want=on?1:0;touch()};
+api.isOn=function(){return (clock||unlit?lampAfter:lamp.want)>0};
 /* the lamp: over a point of the picture, to a spot in the room, back to its hook */
 api.hold=function(u,v,lift){if(!M)return;lamp.to=reach(u,v,lift);lamp.held=true;touch()};
 api.carry=function(p){lamp.to=p.slice();lamp.held=true;touch()};
@@ -613,7 +753,40 @@ api.drop=function(){lamp.to=HOME.slice();lamp.held=false;touch()};
 api.nudge=function(){if(still)return;lamp.v[0]+=.22;lamp.v[1]-=.34;touch()};
 /* the spot in the room under a point of the picture */
 api.at=function(u,v){if(!M)return null;var d=sight(u,v);return add(M.cam.pos,d,hit(M.cam.pos,d))};
+/* somebody has come in (or, with nothing, gone out again). call it whenever they move */
+api.guest=function(g){guest=g||null;dirty=Math.max(dirty,g?3:12);kick()};
+/* is there a clear line from o to o+d? where does the sun come in? */
+api.open=function(o,d){return hit(o,d)>.999};
+api.sunny=function(p){
+  var s=sky.sun;if(s[2]<=.02||!sky.sunC[0])return 0;
+  var t=p[2]/s[2],x=p[0]-s[0]*t,y=p[1]-s[1]*t;
+  if(x<WIN[0]+.03||x>WIN[1]-.03||y<WIN[2]+.03||y>WIN[3])return 0;
+  return api.open(p,mul(s,-t*.98))?1:0;
+};
+/* a spot in the room -> across, down (0..1) and the size of a metre there; and back again, at a given depth */
+api.project=function(p){return M?onCanvas(p):null};
+api.unproject=function(u,v,z){var d=sight(u,v),o=M.cam.pos;return add(o,d,(z-o[2])/d[2])};
+/* a spot on the laptop's screen (0..1 across and down it), and how far off the glass */
+api.screen=function(u,v,off){var b=M.boxes[1],a=function(i){return b.slice(6+i*3,9+i*3)};
+  return add(add(add(b.slice(0,3),a(0),(u*2-1)*b[3]),a(1),(1-v*2)*b[4]),a(2),b[5]+(off||0))};
+api.boxes=function(){return M?M.boxes:null};
+/* put the lamp somewhere at once, give it a shove, or hold the cursor on or off (null lets it blink) */
+api.put=function(p,v){lamp.p=p.slice();lamp.to=p.slice();lamp.v=(v||[0,0,0]).slice();lamp.held=true;touch()};
+api.shove=function(v){lamp.v=add(lamp.v,v);lamp.held=false;touch()};
+/* a surge in the wire: brighter than it should be, for a moment */
+api.flash=function(x){lamp.on=Math.max(lamp.on,x);touch()};
+api.cursor=function(x){cursorIs=x;blinked=true;kick()};
+api.home=HOME;
+/* the light as it stands, for anyone who has to be lit by it */
+api.light=function(){
+  if(!M)return null;
+  var s=sky,k=house(),n=M.boxes[1].slice(12,15),dark=(1-Math.min(1,lamp.on))*(1-s.day);
+  return {lamp:lamp.p.slice(),lampC:mul(LAMP,lamp.on),on:lamp.on,up:mul(s.up,k),dn:mul(s.dn,k),skyP:[-.68,1.28,.12],skyC:mul(s.sky,k),
+    sun:s.sun,sunC:mul(s.sunC,sun*k),scrP:add(M.boxes[1].slice(0,3),n,.0235),scrN:n,scrC:screenLight(),exp:exposure(),chroma:s.chroma-.30*dark,
+    haze:s.haze,wall:s.wall,day:s.day*k,out:s.out*k,el:s.el,win:WIN,cam:M.cam,w:M.w,h:M.h,ready:now>=M.strokes};
+};
 api.view=function(){return view};
+api.pacer=pacer;
 api.resize=function(){size();touch()};
 api.still=function(on){still=!!on;if(still)api.finish();touch()};
 /* for checking on it: the light on some strokes, as the card worked it out; how long each pass takes; where things are */
